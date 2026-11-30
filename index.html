@@ -1688,6 +1688,7 @@ ${spaceList}
 [상징 — symbol, 클로즈업 사진]
 · 물건 ${MINT_OBJECTS.length}개: ${MINT_OBJECTS.map(o=>o==="상자"?"상자(편지가 든 낡은 상자 — 구두·선물 상자 아님, 그런 상자는 want로)":o).join(", ")}
 · 손·사람 ${MINT_HANDS.length}개 (얼굴 없이 손·뒷모습): ${MINT_HANDS.join(", ")}
+· 화자가 청년(20~30대)이면 나이 든 사람의 상징(${ELDER_SYMBOLS.join("·")})은 고르지 않는다 — 이야기 속 요즘 물건(영양제·노트북·서류·폰 등)은 symbol 대신 want·want_en으로 그 물건을 그대로 적는다 (v15.67)
 · 배경 ${MINT_BACKDROPS.length}개 (사람·물건 없는 고요한 풍경 — 마지막 여운·깨달음 컷용): ${MINT_BACKDROPS.join(", ")}
 [시간 — time] 낮, 저녁, 밤
 [자세 — pose] 서있음, 앉음 (앉음은 다음 공간에서만: ${MINT_SEAT_OK.join(", ")})
@@ -1720,7 +1721,7 @@ JSON (publish·music을 맨 앞에 — 길어서 끝이 잘려도 남게): {"pub
     const pkg={v:12, no, dstr, fmt:FMT||undefined, title:p1.title_ko||title, title_ko:p1.title_ko||title,
       narrator:p1.narrator==="남성"?"남성":"여성", narrator_age:["청년","중년","노년"].includes(p1.narrator_age)?p1.narrator_age:"", twist:p1.twist||"", concrete_anchor:p1.concrete_anchor||"",
       realism_check:p1.realism_check||"", comment_bait:p1.comment_bait||[], pinned_comment:p1.pinned_comment||"",
-      mint:{cuts:normMintCuts(cuts)}, scenes_ok:sc.length===p1.beats.length,
+      mint:{cuts:normMintCuts(cuts, p1.narrator_age)}, scenes_ok:sc.length===p1.beats.length,
       publish:{title:pub.title||p1.title_ko||title, description:pub.description||"", hashtags:pub.hashtags||[]},
       music:_musicNorm(p2.music), design:DS||undefined, _essay:(ES&&ES.body)?ES:undefined, design_check:(payload&&payload.design_check)||undefined};
     if(W){ pkg.topic="wisdom"; pkg.wisdom={id:W.id,line:W.line,src:W.src};
@@ -1822,6 +1823,9 @@ const MINT_HANDS = ["주름진 두 손","손잡기","할머니와 아이 손","�
   "중년 남성 뒷모습","중년 여성 뒷모습","노부부 뒷모습","휠체어 산책","아이 업은 엄마","등교하는 아이"];
 const MINT_BACKDROPS = ["새벽 창가","저녁 수평선","안개 오솔길","별밤","눈 덮인 들판","빗방울 창","노을 산","빈 의자","벚꽃길"];
 const MINT_SYMBOLS = MINT_OBJECTS.concat(MINT_HANDS, MINT_BACKDROPS);
+// v15.67 운영자 11/29 #28: 30대 부부 이야기에 '주름진 두 손'·'중년 남성 뒷모습'·'약봉지' — 상징 목록이 부모 세대용 → 화자가 청년이면 나이 든 사람의 상징은 쓰지 않음
+const ELDER_SYMBOLS = ["주름진 두 손","할머니와 아이 손","중년 남성 뒷모습","중년 여성 뒷모습","노부부 뒷모습","휠체어 산책","약봉지","고무신","재봉틀","연탄","비녀","지팡이","돋보기안경","장독대","카세트","돈봉투","통장"];
+const YOUNG_SWAP = {"주름진 두 손":"손잡기","할머니와 아이 손":"손잡기","중년 남성 뒷모습":"빈 의자","중년 여성 뒷모습":"빈 의자","노부부 뒷모습":"손잡기","휠체어 산책":"빈 의자","약봉지":"보온병"};
 const MINT_TIMES = ["낮","저녁","밤"];
 
 function _mk(s){ return String(s||"").replace(/[\s·・.\-_/()]/g,""); }
@@ -1876,7 +1880,7 @@ function _mintWrap(t){
 }
 
 // AI가 준 장면표를 Mint 어휘로 정리 (모르는 이름은 가장 가까운 것으로)
-function normMintCuts(cuts){
+function normMintCuts(cuts, age){
   const SP=Object.keys(MINT_SPACES), HR=Object.keys(MINT_HAIR), CL=Object.keys(MINT_CLOTH);
   return (cuts||[]).slice(0,16).map((c,i)=>{
     c=c||{};
@@ -1890,6 +1894,7 @@ function normMintCuts(cuts){
     if(narr) out.narration=narr;
     if(sym){
       out.scene="symbol"; out.symbol=_mintMatch(c.symbol, MINT_SYMBOLS, "편지");
+      if(age==="청년" && ELDER_SYMBOLS.includes(out.symbol)) out.symbol=YOUNG_SWAP[out.symbol]||"빈 의자";   // v15.67 청년 화자에 노년 상징 안 씀
       out.detail=String(c.detail||"").slice(0,12);
       if(c.want && c.want_en){ out.want=String(c.want).slice(0,20); out.want_en=String(c.want_en).slice(0,400); }   // v15.19 라이브러리에 없는 이야기 속 물건 → Mint가 새 그림으로
     }else{
@@ -1907,7 +1912,7 @@ function normMintCuts(cuts){
 
 // 장면표가 없을 때(예전 패키지) — 나레이션·자막으로 기본 장면표를 만든다
 function mintFromPkg(p){
-  if(p.mint && (p.mint.cuts||[]).length) return {cuts:normMintCuts(p.mint.cuts), fallback:false};
+  if(p.mint && (p.mint.cuts||[]).length) return {cuts:normMintCuts(p.mint.cuts, p.narrator_age), fallback:false};
   const narr=p.narration||[], cap=p.capcut||[];
   const cuts=narr.map((n,i)=>({tc:n.tc, sec:_mintSec(n.tc)||8, role:i===0?"hook":(i===3?"twist":"normal"),
     space:"안방 · 시골", time:"낮", people:[{hair:"쪽진머리",cloth:"카디건",pose:"앉음"}],
@@ -4574,7 +4579,7 @@ async function requestRecruit(){
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.66";
+const BUILD_VERSION = "v15.67";
 const BUILD_TIME = "2026-11-18T22:37:12Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
