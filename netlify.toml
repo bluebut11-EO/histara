@@ -1,7 +1,7 @@
 # Histara — 빌드 없이 index.html 한 파일을 그대로 배포
 [build]
   publish = "."
-  command = ""
+  command = "sh stamp.sh"   # v15.68 올린 시각 자동
 
 [[headers]]
   for = "/index.html"
