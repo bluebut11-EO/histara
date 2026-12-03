@@ -1065,12 +1065,14 @@ function setApiMode(m){ API_MODE=m; try{localStorage.setItem('histara_apimode',m
 const PRICE = { get inPerM(){return PRICE_TABLE[API_MODE].inPerM;}, get outPerM(){return PRICE_TABLE[API_MODE].outPerM;}, perSearch:0.01 };
 // v15.37 모델 나누기 (운영자 11/11: AI 비용 줄이기) — 쓰기는 Opus 5.5, 읽고 점검하기는 Sonnet 5.5 (Mint가 opts.model로 고름)
 const DEFAULT_MODEL="claude-opus-5-5", FALLBACK_MODEL="claude-opus-4-8";
-const MODEL_PRICE={"claude-opus-5-5":{inPerM:4,outPerM:20,label:"Opus 5.5"},"claude-sonnet-5-5":{inPerM:2,outPerM:10,label:"Sonnet 5.5"},
+const MODEL_PRICE={"claude-fable-5-2":{inPerM:8,outPerM:40,label:"Fable 5.2"},"claude-opus-5-5":{inPerM:4,outPerM:20,label:"Opus 5.5"},"claude-sonnet-5-5":{inPerM:2,outPerM:10,label:"Sonnet 5.5"},
   "claude-haiku-4-5-20251001":{inPerM:1,outPerM:5,label:"Haiku 4.5"},"claude-opus-4-8":{inPerM:5,outPerM:25,label:"Opus 4.8"}};
 let _BAD_MODELS=(function(){ try{return JSON.parse(localStorage.getItem('histara_bad_models')||'[]')}catch(e){return []} })();
 // v15.38 긴급(11/12): Opus 5.5·Sonnet 5.5는 늘 먼저 '생각'을 하고 그 토큰이 max_tokens 안에 들어가 → 답이 잘려 사연 만들기 실패.
 //   제대로 맞출 때(effort·max_tokens)까지 모든 호출을 예전 Opus 4.8로 (생각 없이 · 지금까지와 같음)
 const SAFE_MODEL_ONLY = true;
+// v15.69 글쓰기 모델 블라인드 시험 (운영자 12/3) — Mint model_test.py가 잠깐 켬: 이 동안만 모든 호출을 그 모델·effort로 (다른 모델로 몰래 바꾸지 않음)
+let MODEL_OVERRIDE=null;
 function pickModel(m){ if(SAFE_MODEL_ONLY) return FALLBACK_MODEL; m=m||DEFAULT_MODEL; if(!_BAD_MODELS.includes(m)) return m; return _BAD_MODELS.includes(DEFAULT_MODEL)?FALLBACK_MODEL:DEFAULT_MODEL; }
 let USAGE = (function(){ try{return JSON.parse(localStorage.getItem('histara_usage')||'[]')}catch(e){return []} })();
 function persistUsage(){ try{localStorage.setItem('histara_usage', JSON.stringify(USAGE.slice(-3000)))}catch(e){} }
@@ -3447,7 +3449,9 @@ function wxTip(rec, outdoor){
 let LAST_MODEL="";
 async function callClaude(sys,usr,opts){
   opts=opts||{};
-  const ck=(opts.search?"S|":"")+(opts.model?opts.model+"|":"")+sys.slice(0,40)+"|"+usr.slice(0,80);
+  if(MODEL_OVERRIDE&&MODEL_OVERRIDE.model) opts=Object.assign({},opts,{model:MODEL_OVERRIDE.model, effort:MODEL_OVERRIDE.effort||opts.effort, _force:true,
+    maxTokens:Math.max(opts.maxTokens||0, MODEL_OVERRIDE.maxTokens||0)||undefined, timeoutMs:Math.max(opts.timeoutMs||0, MODEL_OVERRIDE.timeoutMs||0)||undefined});
+  const ck=(opts.search?"S|":"")+(opts.model?opts.model+"|":"")+(opts.effort?opts.effort+"|":"")+sys.slice(0,40)+"|"+usr.slice(0,80);
   LAST_CK=ck; LAST_TRUNC=false;
   if(_cache.has(ck))return _cache.get(ck);
   if(!API_KEY){ secLog("CALL_BLOCKED","API 키 미등록 — 호출 차단"); return "__NO_KEY__"; }
@@ -3486,8 +3490,9 @@ async function callClaudeOnce(sys,usr,ck,opts){
     let content=usr;
     if(typeof usr==="string" && usr.includes(CM)){ const i=usr.indexOf(CM); content=[{type:"text",text:usr.slice(0,i),cache_control:{type:"ephemeral"}},{type:"text",text:usr.slice(i+CM.length)}]; }
     const system=(typeof sys==="string" && sys.length>=2500)?[{type:"text",text:sys,cache_control:{type:"ephemeral"}}]:sys;
-    const body={model:pickModel(opts.model),max_tokens:opts.maxTokens||(opts.search?4000:3000),
+    const body={model:opts._force?opts.model:pickModel(opts.model),max_tokens:opts.maxTokens||(opts.search?4000:3000),
       system,messages:[{role:"user",content}]};
+    if(opts.effort) body.output_config={effort:opts.effort};   // v15.69 생각 깊이 (Opus 5.5·Fable 5.2는 생각을 끌 수 없고 effort로 조절 · 생각도 max_tokens 안)
     if(opts.search){ body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:opts.maxSearches||3}]; }
     const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctrl.signal,
       headers:{
@@ -3503,7 +3508,7 @@ async function callClaudeOnce(sys,usr,ck,opts){
       let detail="";
       try{ const ej=await r.json(); detail=(ej.error&&ej.error.message)?ej.error.message:JSON.stringify(ej); }
       catch(e){ detail="HTTP "+r.status; }
-      if((r.status===404 || /model[^.]*(not found|does not exist|not available|invalid|unknown)|not_found_error/i.test(detail)) && body.model!==FALLBACK_MODEL && !opts._fellBack){   // v15.37 이 키로 못 쓰는 모델이면 예전 모델로 한 번 더 (다음부터는 바로)
+      if((r.status===404 || /model[^.]*(not found|does not exist|not available|invalid|unknown)|not_found_error/i.test(detail)) && body.model!==FALLBACK_MODEL && !opts._fellBack && !opts._force){   // v15.37 이 키로 못 쓰는 모델이면 예전 모델로 한 번 더 (다음부터는 바로)
         secLog("MODEL_FALLBACK", body.model+" 못 씀 → "+FALLBACK_MODEL);
         if(!_BAD_MODELS.includes(body.model)){ _BAD_MODELS.push(body.model); try{localStorage.setItem('histara_bad_models',JSON.stringify(_BAD_MODELS))}catch(e){} }
         clearTimeout(timer);
@@ -4613,7 +4618,7 @@ async function requestRecruit(){
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.68";
+const BUILD_VERSION = "v15.69";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
