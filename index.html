@@ -1542,7 +1542,7 @@ Tone: warm, thoughtful, honest, gently hopeful. Write in natural Korean prose. K
 // ═══════════════════════════════════
 function shortsNo(){ // 기기마다 따로 세면 번호가 겹친다 → 목록(동기화된 것 포함)의 가장 큰 번호보다 크게
   const maxNo=STUDIO_ITEMS.reduce((m,x)=>Math.max(m, Number(x&&x.pkg&&x.pkg.no)||0),0);
-  let n=Math.max(parseInt(localStorage.getItem('histara_shorts_no')||'0',10), maxNo)+1; try{localStorage.setItem('histara_shorts_no',String(n));}catch(e){} return n; }
+  let n=maxNo+1; /* 12/8 N14: 지운 카드 번호를 기억해 건너뛰지 않게 — 목록 마지막 번호 + 1 만 */ try{localStorage.setItem('histara_shorts_no',String(n));}catch(e){} return n; }
 function ordinal(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 function copyText(id, btn){
   const el=document.getElementById(id); if(!el)return;
