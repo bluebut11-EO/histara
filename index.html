@@ -171,7 +171,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
   border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-txt{text-align:center;font-size:11px;color:var(--sub);margin-top:6px}
-/* v15.53 머리: 로고 · 이름(+버전·16 AGENTS) · ↻ — 글자를 키운 폰에서도 화면 밖으로 안 나감 */
+/* v15.53 머리: 로고 · 이름(+버전·실제 팀 수) · ↻ — 글자를 키운 폰에서도 화면 밖으로 안 나감 */
 .brand-box{min-width:0}
 .brand-box .brand-name{font-size:clamp(13px,4.4vw,17px);white-space:normal;line-height:1.1}
 .brand-box .brand-sub{overflow:hidden;text-overflow:ellipsis}
@@ -197,7 +197,7 @@ input:focus,textarea:focus{border-color:var(--gold)}
   <div class="brand-box">
     <div class="brand-name">HISTARA WORLD</div>
     <div class="brand-sub" id="buildStamp">v13.7 · BUILD 2026-10-20 10:30</div>
-    <div class="live-pill"><span class="pulse-dot"></span>16 AGENTS</div>
+    <div class="live-pill"><span class="pulse-dot"></span>실제 팀 7</div>
   </div>
   <button class="reload-btn" onclick="histaraReload(this)" aria-label="새로고침"><span class="rl-i">↻</span><span class="rl-txt">새로고침</span></button>
 </div>
@@ -225,150 +225,49 @@ const _cache = new Map();
 // ═══════════════════════════════════
 //  AGENTS DATA
 // ═══════════════════════════════════
+// v15.72 실제 팀과 같게 (운영자 12/12 'Histara의 에이전트들도 이름과 역할만 다르게 준 거지, 실제는 혼자 다 하고 있었다' → '실제 팀과 동일하게')
+//  kind:"agent"   = Mint 에서 따로 도는 Claude Code (자기 역할 파일·교훈 노트·측정 도구 · 판정 pass/fix/stop · stop 이면 영상 비공개로 멈춤)
+//  kind:"session" = 감독실 — 운영자와 대화하는 Mint 세션 하나 (쓰기 권한·코드 고침·최종 판단)
+//  kind:"step"    = Histara 안에서 같은 흐름이 지시만 바꿔 한 번 더 부르는 AI 단계 (따로 도는 에이전트 아님 · 멈출 권한 없음)
+//  kind:"code"    = AI 가 아니라 프로그램
 const AGENTS=[
-  {id:"CMD-00",layer:"command",emoji:"👑",name:"대표님", role:"CEO · Lead Scientist",color:"#f5c842",status:"meeting",energy:97,
-   personality:"결단력 있고 따뜻한 리더. 임상과 창작 두 세계를 잇는 CEO.",
-   skills:["HLA/NGS","CHS","Strategy"],tasks:["방향 결정","쇼츠 아이디어·초안 승인","투자 로드맵 확인"],collab:["Atlas","NOVA","Sterling"],
-   bubbles:["결재 검토 중","방향 결정","승인 대기"]},
-  {id:"ADM-00",layer:"command",emoji:"🧭",name:"Atlas", role:"운영 · 품질 관리",color:"#f5c842",status:"busy",energy:96,
-   personality:"운영 총괄. 각 기능이 제 역할을 하는지, 비용 대비 쓸모가 있는지 점검한다. (v12: ARIA·Tempo·Verity 업무 통합)",
-   skills:["Ops Monitoring","QA","중복 차단","회의 진행"],
-   tasks:["기능별 사용량·성과 점검","보고 전 중복·동일본 차단","회의 소집·기록","분기별 팀 재편 제안"],collab:["대표님","Nakamura"],
-   bubbles:["운영 점검 중","중복 확인","회의 정리"]},
-  // ── 콘텐츠 (쇼츠 → Mint 자동 영상) ──
-  {id:"CRE-02",layer:"creative",emoji:"💡",name:"NOVA", role:"아이디어 · 초안",color:"#f87090",status:"busy",energy:94,
-   personality:"채널 데이터를 기억하는 전략가. 사람 사는 이야기(가족·일·사랑·친구·이웃·혼자의 삶)에서 공감할 사연을 찾는다. (v12: Sol·Wren·LUNA·Yuna 통합)",
-   skills:["소재 발굴","초안","톤 관리","교정"],tasks:["하루 한 번 아이디어","승인용 초안","채널 톤 유지"],collab:["Theo","MAX"],
-   bubbles:["소재 찾는 중","초안 쓰는 중","톤 점검"]},
-  {id:"CRE-14",layer:"creative",emoji:"✍️",name:"Theo", role:"이야기 · 나레이션",color:"#f87090",status:"busy",energy:93,
-   personality:"후크부터 반전, 여운까지 한 호흡으로 쓴다. 문장은 짧게, 숫자는 읽는 대로. (v12: Iris·Rio·Dane 통합)",
-   skills:["후크","반전 구조","나레이션 문장","댓글 유도"],tasks:["컷별 나레이션(=자막) 작성","현실 고증 점검","고정 댓글·댓글 유도 문구"],collab:["NOVA","Choi"],
-   bubbles:["나레이션 다듬는 중","반전 점검","후크 고르는 중"]},
-  {id:"CRE-04",layer:"creative",emoji:"🎞️",name:"Choi", role:"Mint 자동 영상 · 개발 코치",color:"#f87090",status:"work",energy:92,
-   personality:"사람 손이 안 가게 만드는 엔지니어. 리눅스·GitHub로 일하는 법을 가르친다. (v12: Kang·Jung·Dane 영상 업무 통합 + Dev 코치)",
-   skills:["Mint 파이프라인","edge-tts","ffmpeg","Linux · Git"],tasks:["장면표·배경음악 분위기 선택","story.json → 영상 자동화","GitHub 저장소·배포 정리","리눅스 사용 코칭"],collab:["Theo","대표님"],
-   bubbles:["장면표 작성 중","스크립트 점검","git push"]},
-  {id:"CRE-05",layer:"creative",emoji:"📊",name:"MAX", role:"채널 분석 · 성장",color:"#f87090",status:"busy",energy:90,
-   personality:"감이 아니라 숫자로 말한다. 24시간 기준으로 판단. (v12: Nina·Hana·Nara 통합)",
-   skills:["유튜브 통계","SEO","댓글·커뮤니티"],tasks:["영상별 성과 분석","제목·해시태그 개선","댓글 답글 전략"],collab:["NOVA","Theo"],
-   bubbles:["통계 읽는 중","제목 실험","댓글 확인"]},
-  // ── HLA 자문 ──
-  {id:"HLA-01",layer:"hla",emoji:"🔍",name:"Scout", role:"문헌 검색 · 요약",color:"#48c8f0",status:"busy",energy:95,
-   personality:"PubMed를 매일 훑는 사냥꾼. 근거 수준까지 붙여서 가져온다. (v12: Minho 통합)",
-   skills:["PubMed","요약","근거 수준 표기"],tasks:["질문에 맞는 논문 찾기","PMID·DOI·근거 수준 정리","저장 글 아카이브"],collab:["Reviewer","Dr. Han"],
-   bubbles:["PubMed 검색 중","요약 중","인용 정리"]},
-  {id:"HLA-02",layer:"hla",emoji:"✅",name:"Reviewer", role:"근거 · 표준 검증",color:"#48c8f0",status:"work",energy:94,
-   personality:"인용 하나도 그냥 넘기지 않는다. ASHI·CAP·EFI 표준 변화도 추적한다. (v12: Standards·Educator 통합)",
-   skills:["인용 검증","ASHI/CAP/EFI","OPTN","CHS"],tasks:["답변의 인용 실재·일치 확인","표준 조항 확인","표준 변경 알림"],collab:["Scout","Dr. Han"],
-   bubbles:["인용 확인 중","표준 대조","팩트체크"]},
-  {id:"HLA-05",layer:"hla",emoji:"🧬",name:"Dr. Han", role:"HLA 임상 자문",color:"#48c8f0",status:"busy",energy:93,
-   personality:"CHS 수준으로 답한다. 결론 먼저, 근거와 한계는 정직하게. (v12: Dr. Reyes·Tanaka·Müller 면역학 자문 통합)",
-   skills:["Crossmatch","DSA·SAB","NGS typing","면역학"],tasks:["임상 질문 자문","케이스 해석","실무 적용 제안"],collab:["Scout","Reviewer"],
-   bubbles:["케이스 검토","MFI 해석","자문 작성"]},
-  // ── 가족 · 영어 ──
-  {id:"FAM-00",layer:"family",emoji:"🧺",name:"Maple", role:"가족 여가",color:"#4ade80",status:"busy",energy:95,
-   personality:"날씨·계절·아이 나이를 보고 집 안팎 할 일을 고른다. 차로 3시간 안까지 넓게 본다.",
-   skills:["날씨·계절","아이 관심사","지역 행사","지도·캘린더"],tasks:["주말 가족 여가 제안","집 안 활동 대안","캘린더 추가"],collab:["대표님"],
-   bubbles:["날씨 확인","행사 찾는 중","일정 추가"]},
-  {id:"EDU-01",layer:"edu",emoji:"📚",name:"Emma", role:"영어 한 장",color:"#f59e0b",status:"busy",energy:96,
-   personality:"한눈에 들어오는 카드 한 장. 오늘 바로 쓸 표현과 고급 단어 하나. (v12: James 통합)",
-   skills:["일상 회화","고급 어휘","발음"],tasks:["하루 한 장 카드","직장·육아 상황 표현","복습 퀴즈"],collab:["대표님"],
-   bubbles:["카드 만드는 중","예문 고르는 중","발음 표시"]},
-  // ── 투자 · 은퇴 (v12 재편: 계좌 연결 없이 거시·기업·로드맵) ──
-  {id:"FIN-00",layer:"finance",emoji:"🧭",name:"Sterling", role:"투자 전략 총괄",color:"#34d399",status:"meeting",energy:95,
-   personality:"운이 아니라 시간과 꾸준함으로 이긴다. 팀 분석을 모아 한 장으로 정리한다. (v12: Dr. Sophia 행동재무 통합)",
-   skills:["자산배분","리스크","행동재무"],tasks:["월간 투자 브리프 종합","은퇴 로드맵과 연결","과열·공포 경고"],collab:["Dr. Keynes","Morgan","Harbor"],
-   bubbles:["팀 의견 종합","리스크 점검","브리프 작성"]},
-  {id:"ECON-00",layer:"finance",emoji:"🌐",name:"Dr. Keynes", role:"세계·미국 거시경제",color:"#34d399",status:"busy",energy:92,
-   personality:"금리·물가·고용·정책을 큰 흐름으로 읽는다. (v12: Dr. Vossen 원자재·Beltway 정책 통합)",
-   skills:["Fed·금리","물가·고용","정책·지정학","원자재"],tasks:["세계·미국 거시 흐름","정책이 시장에 주는 영향","경기 사이클 위치"],collab:["Sterling","Morgan"],
-   bubbles:["FOMC 읽는 중","지표 확인","정책 분석"]},
-  {id:"EQ-01",layer:"finance",emoji:"🏢",name:"Morgan", role:"S&P 500 기업·섹터 분석",color:"#34d399",status:"busy",energy:94,isNew:true,
-   personality:"기업이 어디에 돈을 쓰고 무엇을 만들려 하는지 본다. 설비투자·R&D·가이던스로 미래를 읽는다. (v12 신규)",
-   skills:["섹터 분석","Capex·R&D","실적·가이던스"],tasks:["S&P 500 섹터별 투자·발전 흐름","주요 기업 미래 계획","장기 관심 섹터·ETF 제시"],collab:["Dr. Keynes","Sterling"],
-   bubbles:["실적 발표 읽는 중","Capex 추적","섹터 비교"]},
-  {id:"FIN-05",layer:"finance",emoji:"🗓️",name:"Harbor", role:"은퇴 로드맵",color:"#34d399",status:"work",energy:93,isNew:true,
-   personality:"지금 소득으로 따라갈 수 있는 계획만 만든다. 401k·IRA·529와 저축률, 나이에 따른 배분. (v12 신규, Vega·Atlas-F·Sage-F 통합)",
-   skills:["은퇴 시뮬레이션","401k/IRA","529","저축률"],tasks:["나이·월 저축으로 은퇴 경로 계산","연도별 할 일","아이 교육비 계획"],collab:["Sterling"],
-   bubbles:["시뮬레이션 중","배분 조정","연간 점검"]},
-  // ── 보안 · 사용량 ──
-  {id:"SEC-15",layer:"security",emoji:"🛡️",name:"Dr. Nakamura", role:"키 · 사용량 · 비용",color:"#2fe8a0",status:"busy",energy:97,
-   personality:"API 키는 기기 밖으로 안 나간다. 기능별로 얼마 쓰는지 정확히 센다. (v12: Ledger·Optimizer 통합)",
-   skills:["키 보관","감사 로그","기능별 비용","절약 제안"],tasks:["API 키 검증·보관","기능별 사용량·비용 집계","비용 절약 제안"],collab:["Atlas"],
-   bubbles:["키 점검","비용 집계","로그 감사"]},
+  {id:"DIR-00",kind:"session",team:"mint",emoji:"🎬",name:"감독실",role:"전체 감독 · 쓰기 권한",when:"늘",
+   does:"운영자와 대화 · 코드 고침(ship) · 보고 폴더 기록 · 에이전트 판정을 받아 적용"},
+  {id:"연출",kind:"agent",team:"mint",emoji:"🎥",name:"연출 감독",role:"블로그 장면 → 컷 장소·시간",when:"글 잠근 뒤 · 그리기 전",
+   does:"컷마다 블로그의 그 순간·장소인지, 같은 장소가 되풀이되지 않는지, 코드(시계·카드)로 덮을 컷"},
+  {id:"미술",kind:"agent",team:"mint",emoji:"🎨",name:"미술 감독",role:"그림 지시 · 인물 생김새",when:"그림 지시 뒤 · 그리기 전",
+   does:"그림 지시가 장면·인물표와 맞는지, 같은 사람은 같은 생김새인지"},
+  {id:"검토",kind:"agent",team:"mint",emoji:"🔍",name:"그림 검토 (R2)",role:"자막 ↔ 그림 짝",when:"그린 뒤 · 밤",
+   does:"전체 그림 + 컷마다 자막으로 한 컷씩 판정 · 다시 그릴 지시"},
+  {id:"소리",kind:"agent",team:"mint",emoji:"🎧",name:"소리 감독",role:"목소리 · 반복 · 빠르기",when:"영상 만든 뒤 · 올리기 전",
+   does:"영상을 실제로 들어 봄(받아쓰기·높낮이) · 같은 말 두 번·인물표와 다른 목소리"},
+  {id:"편집",kind:"agent",team:"mint",emoji:"✂️",name:"최종 편집 감독",role:"프레임 · 자막 · 길이",when:"영상 만든 뒤 · 올리기 전",
+   does:"영상 프레임을 보고 자막·그림·카드·길이 확인"},
+  {id:"성장",kind:"agent",team:"mint",emoji:"📈",name:"성장·마케팅 감독",role:"채널 숫자 · 실험",when:"매주 월요일",
+   does:"조회·시청 유지 숫자로 가장 약한 단계와 다음 실험 하나"},
+  // ── Histara 안 기능 (따로 도는 에이전트 아님 — 이름은 그 단계의 지시문 이름) ──
+  {id:"HS-01",kind:"step",team:"histara",emoji:"✍️",name:"쇼츠 글",role:"사연 · 설계 점검 · 블로그 글 · 장면표",when:"쇼츠 만들기 때",
+   does:"한 흐름이 차례로 부름 — 결과는 Mint 감독들이 다시 봄"},
+  {id:"HLA-01",kind:"step",team:"histara",emoji:"🔍",name:"Scout",role:"문헌 검색 · 요약",when:"자문센터",does:"질문에 맞는 논문·근거 수준"},
+  {id:"HLA-02",kind:"step",team:"histara",emoji:"✅",name:"Reviewer",role:"인용 · 표준 검증",when:"자문센터",does:"답의 인용이 실재하는지 한 번 더"},
+  {id:"HLA-05",kind:"step",team:"histara",emoji:"🧬",name:"Dr. Han",role:"HLA 임상 자문",when:"자문센터",does:"결론 먼저, 근거와 한계"},
+  {id:"FAM-00",kind:"step",team:"histara",emoji:"🧺",name:"Maple",role:"가족 여가",when:"가족 여가",does:"날씨·계절·아이 나이로 고름"},
+  {id:"SEC-15",kind:"code",team:"histara",emoji:"🛡️",name:"Dr. Nakamura",role:"키 · 사용량 · 비용",when:"보안",
+   does:"API 키는 기기 밖으로 안 나감 · 기능별 사용량을 셈 (프로그램)",
+   personality:"API 키는 기기 밖으로 안 나간다. 기능별로 얼마 쓰는지 정확히 센다."},
 ];
-// v12 에서 합쳐진 예전 에이전트 → 지금 담당자 (예전 보고·회의 기록 표시용)
-const AGENT_ALIAS={ARIA:"ADM-00","ADM-01":"ADM-00","ADM-02":"ADM-00",Tempo:"ADM-00",Verity:"ADM-00",
-  "CRE-01":"CRE-02","CRE-11":"CRE-02","CRE-16":"CRE-02","CRE-17":"CRE-02",LUNA:"CRE-02",Sol:"CRE-02",Wren:"CRE-02",Yuna:"CRE-02",
-  "CRE-12":"CRE-14","CRE-13":"CRE-14","CRE-15":"CRE-14",Rio:"CRE-14",Iris:"CRE-14",Dane:"CRE-14",
-  "CRE-03":"CRE-04","CRE-06":"CRE-04","CRE-08":"CRE-04",Kang:"CRE-04",Jung:"CRE-04",Sora:"CRE-04",
-  "CRE-07":"CRE-05","CRE-09":"CRE-05","CRE-10":"CRE-05",Nara:"CRE-05",Hana:"CRE-05",Nina:"CRE-05",
-  "HLA-08":"HLA-01",Minho:"HLA-01","HLA-06":"HLA-02","HLA-07":"HLA-02",Standards:"HLA-02",Educator:"HLA-02",
-  "SCI-10":"HLA-05","SCI-11":"HLA-05","SCI-12":"HLA-05","Dr. Reyes":"HLA-05","Dr. Tanaka":"HLA-05","Dr. Müller":"HLA-05",
-  "EDU-02":"EDU-01",James:"EDU-01","HUM-00":"FIN-00","Dr. Sophia":"FIN-00","ECON-01":"ECON-00","POL-00":"ECON-00","Dr. Vossen":"ECON-00",Beltway:"ECON-00",
-  "FIN-01":"FIN-05","FIN-02":"FIN-05","FIN-04":"FIN-05",Vega:"FIN-05","Atlas-F":"FIN-05","Sage-F":"FIN-05","FIN-03":"EQ-01",Quant:"EQ-01",
-  "SEC-16":"SEC-15","SEC-17":"SEC-15",Ledger:"SEC-15",Optimizer:"SEC-15"};
+// 예전 이름 → 지금 (예전 보고 기록 표시용)
+const AGENT_ALIAS={NOVA:"HS-01",Theo:"HS-01",Choi:"DIR-00",MAX:"성장",Atlas:"DIR-00","CRE-02":"HS-01","CRE-14":"HS-01","CRE-04":"DIR-00","CRE-05":"성장","ADM-00":"DIR-00",
+  "Dr. Müller":"HLA-05",Minho:"HLA-01",Standards:"HLA-02"};
 function agentOf(key){ const k=AGENT_ALIAS[key]||key; return AGENTS.find(a=>a.id===k||a.name===k)||null; }
-// 기능(사용량 기록의 feature) → 담당 에이전트
-const FEATURE_AGENTS={studio:["CRE-02","CRE-14","CRE-04","CRE-05"],family:["FAM-00"],english:["EDU-01"],
-  invest:["FIN-00","ECON-00","EQ-01","FIN-05"],advisor:["HLA-01","HLA-02","HLA-05"],team:["ADM-00"],security:["SEC-15"]};
-
-const LAYER_META={
-  command:{label:"COMMAND",      color:"#f5c842",bg:"rgba(245,200,66,.08)"},
-  hla:    {label:"HLA OPS",      color:"#48c8f0",bg:"rgba(72,200,240,.06)"},
-  security:{label:"SECURITY",    color:"#2fe8a0",bg:"rgba(47,232,160,.07)"},
-  science:{label:"SCIENCE PhD", color:"#b088f8",bg:"rgba(176,136,248,.06)"},
-  creative:{label:"CREATIVE",   color:"#f87090",bg:"rgba(248,112,144,.06)"},
-  family: {label:"FAMILY",      color:"#4ade80",bg:"rgba(74,222,128,.07)"},
-  edu:    {label:"ENGLISH",     color:"#f59e0b",bg:"rgba(245,158,11,.08)"},
-  finance:{label:"INVESTMENT",  color:"#34d399",bg:"rgba(52,211,153,.07)"},
-};
-
-const MEETINGS=[
-  {id:1,title:"v12 조직 개편 — 쓸모 중심으로",team:["ADM-00","CMD-00","SEC-15","FIN-00"],time:"2026-10-17",status:"완료",
-   results:["46명 → 16명: 실제로 앱에서 일하는 기능(콘텐츠·자문·가족·영어·투자·보안) 기준으로 통합",
-            "브리핑룸 폐지 — 실제 행동으로 이어지지 않음 (ARIA 업무는 Atlas로)",
-            "쇼츠: 후킹 카드·장면별 가이드·CapCut 표 삭제 → Mint 자동 영상(나레이션·배경음악)만",
-            "투자: 계좌 입력 대신 거시·S&P 500 기업 흐름·은퇴 로드맵 — Morgan·Harbor 신규 충원",
-            "기능별 사용량 기록 시작 → 다음 개편은 실제 사용·비용 데이터로"]},
-];
-
-const RECRUIT_PROPOSALS=[
-  {id:101,role:"🏢 Morgan · S&P 500 기업·섹터 분석",layer:"finance",urgency:"high",
-   reason:"계좌 연결 없이도 쓸모 있는 투자 정보 = 기업이 어디에 투자하고 무엇을 만들려 하는지. 기존 팀에 기업 분석 전담이 없었음.",
-   tasks:["섹터별 설비투자·R&D 흐름","주요 기업 미래 계획","장기 관심 섹터·ETF"],overlap:"Quant(기술적 분석) 대체 — 단기 차트 대신 장기 펀더멘털"},
-  {id:102,role:"🗓️ Harbor · 은퇴 로드맵",layer:"finance",urgency:"high",
-   reason:"'운이 아닌, 지금 소득으로 따라갈 수 있는 은퇴 로드맵' 요청에 맞는 전담. 401k·IRA·529·저축률을 한 계획으로.",
-   tasks:["나이·월 저축 → 은퇴 경로","연도별 할 일","아이 교육비"],overlap:"Vega·Atlas-F·Sage-F 세 역할을 하나로"},
-];
-
-const REORG_SUGGESTIONS=[
-  {id:101,title:"콘텐츠 15명 → 4명 (NOVA·Theo·Choi·MAX)",issue:"쇼츠 한 편에 이름만 다른 담당이 6~7명 — 실제 결과물은 AI 호출 2번",
-   suggestion:"아이디어·초안(NOVA) / 이야기·나레이션(Theo) / Mint 자동 영상·개발(Choi) / 분석·성장(MAX)",benefit:"책임이 분명, 화면이 단순",status:"적용완료"},
-  {id:102,title:"HLA·Science 8명 → 3명 (Scout·Reviewer·Dr. Han)",issue:"자문 질문 하나에 쓰이는 역할은 검색·검증·해석 세 가지",
-   suggestion:"검색(Scout) / 인용·표준 검증(Reviewer) / 임상 해석(Dr. Han)",benefit:"자문 답변에 검증 단계가 반드시 들어감",status:"적용완료"},
-  {id:103,title:"투자 9명 → 4명 (Sterling·Keynes·Morgan·Harbor)",issue:"개별주 기술 분석·원자재·정치 담당이 따로 — 장기 은퇴 투자에는 과함",
-   suggestion:"총괄 / 거시 / 기업·섹터 / 은퇴 로드맵",benefit:"매달 한 장짜리 브리프 + 로드맵",status:"적용완료"},
-];
-
 let STATE={tab:"home",selectedAgent:null,openReport:null,capcutLang:(function(){try{return localStorage.getItem('histara_capcutlang')||'en'}catch(e){return 'en'}})()};
 function setCapcutLang(l){ STATE.capcutLang=l; try{localStorage.setItem('histara_capcutlang',l)}catch(e){} if(typeof go==='function') go('studio'); }
-let recruitedIds=new Set([101,102]); // v12 충원 승인
-let dismissedRecruit=new Set();
-let appliedReorg=new Set([101,102,103]); // v12 재편 적용
 
-const TABS_DEF=[
+const TABS_DEF=[   // v15.72 영어·팀 탭 지움 (운영자 12/12) — 실제 팀은 홈 '실제 팀' 카드
   {id:"studio",  icon:"🎬",label:"콘텐츠 스튜디오"},
   {id:"family",  icon:"🧺",label:"가족 여가"},
-  {id:"english", icon:"📚",label:"영어 한 장"},
   {id:"advisor", icon:"🔬",label:"자문센터"},
-  {id:"team",    icon:"👥",label:"팀"},
   {id:"security",icon:"🛡️",label:"보안/키/사용량"},
-  // 팀 탭 안에서 여는 화면 (홈 타일 없음)
-  {id:"agents",  icon:"👥",label:"팀 · 팀원"},
-  {id:"meetings",icon:"💬",label:"팀 · 회의"},
-  {id:"recruit", icon:"🔄",label:"팀 · 개편 기록"},
-  {id:"office",  icon:"🏢",label:"팀 · 운영 상태"},
 ];
 
 // ═══════════════════════════════════
@@ -1620,7 +1519,7 @@ ${writingRules()}
 Write in natural Korean. Return ONLY JSON.`;
   try{
     // ① 이야기 + 나레이션 (목소리 없이 화면 자막으로)
-    liveLog(box,"① 이야기·나레이션 쓰는 중... (Theo·Rio)");
+    liveLog(box,"① 이야기·나레이션 쓰는 중... (쇼츠 글 단계)");
     const raw1=await callClaude(sys,
       `Content approved: title "${title}", hook "${hook}".${storyContext}${wisdomCtx}${briefCtx}
 ${FMT?fmtNarrRules(FMT,BR):`이 사연으로 45~56초 세로 쇼츠를 쓴다. 목소리는 없다 — 화면마다 narration 문장이 큰 자막으로 한 문장씩 차례로 뜨고, 잔잔한 배경음악만 깔린다.`}
@@ -1668,7 +1567,7 @@ JSON: {"title_ko":"짧은 제목(20자 안팎, 반전은 말하지 않음)","nar
 
     // ② Mint 장면표 + 업로드 정보
     await new Promise(r=>setTimeout(r,400));
-    liveLog(box,"② Mint 장면표·업로드 정보 정리 중... (Choi)");
+    liveLog(box,"② Mint 장면표·업로드 정보 정리 중... (쇼츠 글 단계)");
     let p2={};
     try{
       const beatLines=p1.beats.map((b,i)=>`${i+1}. [${b.role}] ${b.sec}초 · 자막: ${b.captions.join(" / ").replace(/\n/g," ")} · 나레이션: ${b.narration}`).join("\n");
@@ -2143,8 +2042,8 @@ function renderShortsPackage(p,opt){
   h+=`<button class="btn-gold" style="margin-top:12px;background:var(--deep);color:var(--text);border:1px solid var(--border)" onclick="go('studio');switchStudio('shorts')">← 콘텐츠 스튜디오로</button>
   </div>`;
   if(opt&&opt.noSave) return h;
-  addStudioItem({type:"shorts", agent:"Theo·Rio·Choi", title:`${ordinal(p.no)} Shorts · ${ttl}`, html:h, summary:p.twist||"", pkg:p});
-  stageReport("content","Theo (Shorts)", `${ordinal(p.no)} Shorts · ${esc(ttl)}`, h, p.twist||"");
+  addStudioItem({type:"shorts", agent:"쇼츠 글 (Histara)", title:`${ordinal(p.no)} Shorts · ${ttl}`, html:h, summary:p.twist||"", pkg:p});
+  stageReport("content","쇼츠 글 (Histara)", `${ordinal(p.no)} Shorts · ${esc(ttl)}`, h, p.twist||"");
   if(typeof renderTabs==='function') renderTabs();
   return h;
 }
@@ -2319,12 +2218,44 @@ function mintBeatMin(){                                        // → 마지막 
 function mintBusy(){ return MINT_REQ.list.some(x=>x.state==="got" && (Date.now()-new Date(x.upd||x.at).getTime())<3*3600000); }   // 요청 처리 중(최대 3시간)엔 '살아 있음'을 못 씀
 function _ago(m){ return m<60?m+"분":m<2880?Math.floor(m/60)+"시간":Math.floor(m/1440)+"일"; }
 const MINT_DOWN_TODO=["노트북 충전기·전원 확인 (배터리가 다 되면 꺼짐)","꺼졌다 켜졌다면 비밀번호로 로그인 — 로그인하면 자동 작업이 저절로 다시 켜져요","그래도 안 되면 Mint 터미널(Ctrl+Alt+T): bash ~/hajuna/auto/wake.sh --now"];
+// v15.72 실제 팀 — Mint 가 9분마다 올리는 '살아 있음' 줄(reports[0].team)에 감독들의 마지막 판정이 같이 옴 (Mint 7.20)
+function teamCard(){
+  if(!syncConfigured()) return "";
+  const beat=(MINT_REQ.reports||[])[0]||{}, rows=Array.isArray(beat.team)?beat.team:[];
+  const last={}; rows.forEach(r=>{ if(r&&r.role&&(!last[r.role]||String(r.at||"")>String(last[r.role].at||""))) last[r.role]=r; });
+  const V={pass:["✓ 통과","var(--mint)"],fix:["🔧 바로잡음","var(--gold)"],stop:["🛑 멈춤","var(--rose)"]};
+  const open=!!STATE.teamOpen;
+  const mint=AGENTS.filter(a=>a.team==="mint");
+  const line=a=>{
+    const r=last[a.id];
+    const v=r?(V[r.verdict]||["· 보고만","var(--sub)"]):null;
+    const st=a.kind==="session"?`<span style="color:var(--sub)">늘 · 쓰기 권한</span>`
+      : r?`<span style="color:${v[1]};font-weight:800">${v[0]}</span> <span style="color:var(--sub)">${r.no?"#"+esc(String(r.no))+" · ":""}${esc(r.at?localMDHM(r.at):"")}</span>`
+      : `<span style="color:var(--muted)">아직 기록 없음</span>`;
+    return `<div style="padding:8px 0;border-top:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:17px">${a.emoji}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800">${esc(a.name)}</div>
+          <div style="font-size:11px;color:var(--sub)">${esc(a.when)}</div></div>
+        <div style="font-size:11px;text-align:right">${st}</div></div>
+      ${open?`<div style="font-size:11px;line-height:1.6;color:var(--sub);margin:4px 0 0 25px">${esc(a.does)}${r&&r.why?`<br><b style="color:var(--text)">마지막 판정:</b> ${esc(String(r.why).slice(0,200))}`:""}</div>`:""}
+    </div>`;
+  };
+  const steps=AGENTS.filter(a=>a.team==="histara");
+  return `<div class="card" style="padding:11px 12px;margin-bottom:12px">
+    <div onclick="STATE.teamOpen=!STATE.teamOpen;renderAll()" style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:4px">
+      <span style="font-size:12px;font-weight:800">🧑‍💼 실제 팀</span>
+      <span style="font-size:11px;color:var(--sub)">Mint 감독 ${mint.filter(a=>a.kind==="agent").length} + 감독실 · 따로 도는 Claude Code</span>
+      <span style="margin-left:auto;color:var(--muted);font-size:11px">${open?'▲':'▼'}</span></div>
+    ${mint.map(line).join("")}
+    <div style="font-size:11px;color:var(--muted);line-height:1.6;padding-top:7px;border-top:1px solid var(--border)">Histara 안 기능 (따로 도는 에이전트 아님): ${steps.map(a=>`${a.emoji} ${esc(a.name)}`).join(" · ")}</div>
+  </div>`;
+}
 function renderMintHub(){
   const notes=noticeItems();
   markSeenLater("studio", notes.filter(x=>!x.read).map(x=>x.id));
   if(syncConfigured() && Date.now()-MINT_REQ.at>60000) setTimeout(()=>mintReqRefresh(false),50);
   return `${mintStatusCard()}${noticeSummary(notes)}${notes.map(noticeCard).join("")}${mintRemote()}
-    <div class="hub-sec">한눈에</div>${(()=>{ const b=perfBoard()+modelBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
+    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+modelBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
       return b||`<div class="card" style="padding:12px 13px;margin-bottom:12px;font-size:14px;color:var(--sub);line-height:1.6">${syncConfigured()?"Mint가 아직 성과 숫자를 올리지 않았어요 — 6시간마다 올라와요":"동기화하면 성과판이 보여요 (설정 → 동기화)"}</div>`; })()}${noticeArchive()}`;
 }
 function renderStudioBody(){
@@ -2812,7 +2743,7 @@ async function autoShorts(opts){
   const topic=(document.getElementById("shortsTopic")?.value||"").trim();
   const W=opts.wisdom?pickWisdomSeed():null;            // 🌿 지혜 편 (Mint가 3편에 1편 정함 / 화면 체크)
   const B=(!topic&&!W&&typeof window!=="undefined"&&window.MINT_BRIEF&&window.MINT_BRIEF.text)?window.MINT_BRIEF:null;   // v15.9 🧭 Mint 사연 엔진 설계
-  liveLog(box,W?`⓪ 🌿 지혜 편 「${W.title}」 사연 쓰는 중... (NOVA)`:"⓪ 오늘의 사연 고르는 중... (NOVA)");
+  liveLog(box,W?`⓪ 🌿 지혜 편 「${W.title}」 사연 쓰는 중... (쇼츠 글 단계)`:"⓪ 오늘의 사연 고르는 중... (쇼츠 글 단계)");
   const sys=`You are NOVA, story designer for the YouTube channel @HaJunNa (Korean stories of real present-day life — family, neighbours, lovers, friends; the audience is whoever this story is about).
 You DESIGN before anyone writes: who the people are and what the narrator calls them, where and when, what happens in what order, why each person acts as they do (as real people in Korea today would), and who learns what, when and how. A professional writer writes the blog from your design and the Short is condensed from that blog, so a hole in your design becomes a hole everywhere.
 ${nowStamp()}
@@ -2854,7 +2785,7 @@ JSON: {"title":"짧은 제목 (20자 안팎, 답은 말하지 않고 궁금증�
     // v15.46 운영자 11/15: 설계 → 블로그(원본) → 쇼츠(블로그를 줄임) — 한 이야기, 한 번에
     let D=(p.design&&typeof p.design==="object")?p.design:null, DC=null;
     if(D && typeof window!=="undefined" && window.MINT_LOGIC){      // v15.46 설계 점검 — 글을 쓰기 전에 (예전엔 쇼츠를 다 만든 뒤 Mint가 따로 봄)
-      liveLog(box,"⓪-2 설계 점검 — 처음 보는 사람 눈으로 구멍 찾기 (NOVA)");
+      liveLog(box,"⓪-2 설계 점검 — 처음 보는 사람 눈으로 구멍 찾기 (쇼츠 글 단계 · 다시 Mint 연출 감독이 봄)");
       try{
         const rr=await callClaude(`You are the HaJunNa story editor. Check the story DESIGN (not prose) the way a first-time reader would: causes, time, who knows what and when, how people are called, whether people act as real people in Korea today would. If there are holes, return the fixed design. Korean. Return ONLY JSON.
 ${writingRules()}`,
@@ -3119,7 +3050,7 @@ async function analyzeStats(){
   const box=document.getElementById("statsResult"); if(!box)return;
   const uploaded=VIDEOS.filter(v=>v.uploaded && v.views!=null);
   if(!uploaded.length){ box.innerHTML=`<div style="font-size:11px;color:var(--sub);padding:8px">먼저 통계를 입력하세요.</div>`; return; }
-  liveLog(box,"📈 MAX·Nina·Dane이 통계를 분석하고 회의 안건을 짜는 중...");
+  liveLog(box,"📈 채널 통계를 분석하는 중...");
   const data=uploaded.map(v=>`"${v.title}": ${v.views} views; 연령 ${v.demo&&v.demo.age||"?"}; 국가 ${v.demo&&v.demo.country||"?"}; 관심도 ${v.demo&&v.demo.interest||"?"}`).join(" | ");
   const sys=`You are the Histara analytics team (MAX revenue, Nina SEO/growth, Dane shorts director) reviewing real YouTube performance for ${myName()}'s channel. Philosophy: universal human meaning, resonate with subscribers. Respond in Korean; keep platform terms (views, retention, CTR, demographics, niche) in English. Return ONLY JSON.`;
   try{
@@ -3136,11 +3067,10 @@ async function analyzeStats(){
       // log a meeting with the agenda
       const nowStr=new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
       if((p.meeting_agenda||[]).length){
-        MEETINGS.unshift({title:"📊 채널 성과 리뷰 & 다음 방향", team:["MAX","Nina","Dane","NOVA"], time:nowStr, status:"예정", results:p.meeting_agenda});
         h+=`<div style="margin-top:9px;padding:9px;background:rgba(245,200,66,.06);border-left:2px solid var(--gold);border-radius:8px"><div style="font-size:11px;color:var(--gold);margin-bottom:3px">🗓️ 회의 안건 (회의 탭에 추가됨)</div>${p.meeting_agenda.map(a=>`<div class="row-item"><div class="dot" style="background:var(--gold)"></div><span style="font-size:11px">${esc(a)}</span></div>`).join("")}</div>`;
       }
-      addStudioItem({type:"stats", agent:"MAX · Nina · Dane", title:"📊 채널 성과 분석 ("+nowStr.split(" ")[0]+")", html:h, summary:p.summary||""});
-      stageReport("stats","MAX · Nina · Dane","채널 성과 분석",h,p.summary||"");
+      addStudioItem({type:"stats", agent:"채널 분석 (Histara)", title:"📊 채널 성과 분석 ("+nowStr.split(" ")[0]+")", html:h, summary:p.summary||""});
+      stageReport("stats","채널 분석 (Histara)","채널 성과 분석",h,p.summary||"");
       box.innerHTML=h+saveBar("분석 보고함에 저장");
       renderTabs();
     } else { box.innerHTML=rawFailBox("통계 분석"); }
@@ -3670,215 +3600,21 @@ function localDay(d){ d=d||new Date(); const z=n=>String(n).padStart(2,"0"); ret
 function localMDHM(iso){ const d=new Date(iso); if(!iso||isNaN(d)) return String(iso||"").replace("T"," ").slice(5,16);
   const z=n=>String(n).padStart(2,"0"); return `${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
 function englishDoneToday(){ const d=localDay(); return ENGLISH_ITEMS.some(it=>it.date===d); }
-// ── v12 영어 한 장 (Emma): 오늘 바로 쓸 회화 한 문장 + 고급 단어 하나 — 한눈에 ──
-const ENG_SITS=[["work","🔬 직장(랩)"],["school","🏫 아이 학교·학부모"],["small","☕ 이웃·스몰토크"],["call","📞 병원·전화·예약"],["shop","🛒 가게·서비스"],["home","🏠 집·아이와"]];
-function engSitToday(){ return STATE.engSit || ENG_SITS[new Date().getDate()%ENG_SITS.length][0]; }
-// ── 영어 발음 (v12.3) — 기기에서 가장 자연스러운 영어 음성을 골라 읽는다 ──
-// 문제였던 것: 목소리를 지정하지 않아 기기 기본(Windows 'David Desktop', Linux 'espeak', Mac 장난감 음성 등)이 나옴,
-// iPhone은 읽기 직전 cancel()을 부르면 소리가 안 나는 경우가 있고, 음성 목록이 늦게 로드됨.
-const EN_BAD=/espeak|e-speak|robot|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|junior|kathy|organ|pipe|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
-const EN_GOOD=/natural|neural|online|premium|enhanced|google us english|google uk english|samantha|ava|allison|aria|jenny|guy|michelle|christopher|daniel|karen|moira|serena|zoe|evan|nathan|tom/i;
-function enVoices(){ try{ return speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang)); }catch(e){ return []; } }
-function enVoiceScore(v){ let s=0; const n=v.name||"";
-  if(EN_BAD.test(n)) s-=100; if(/natural|neural|premium|enhanced/i.test(n)) s+=40; if(/online|google/i.test(n)) s+=25;
-  if(EN_GOOD.test(n)) s+=20; if(/en[-_]US/i.test(v.lang)) s+=8; if(/desktop/i.test(n)) s-=10; return s; }
-function enVoicePick(){
-  const vs=enVoices(); if(!vs.length) return null;
-  let saved=""; try{ saved=localStorage.getItem('histara_en_voice')||""; }catch(e){}
-  const s=vs.find(v=>v.name===saved); if(s) return s;
-  return vs.slice().sort((a,b)=>enVoiceScore(b)-enVoiceScore(a))[0];
-}
-try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{ const el=document.getElementById('enVoiceSel'); if(el) el.outerHTML=enVoiceSelect(); }; }catch(e){}
-function enVoiceSelect(){
-  const vs=enVoices().sort((a,b)=>enVoiceScore(b)-enVoiceScore(a)); const cur=enVoicePick();
-  if(!vs.length) return `<span id="enVoiceSel" style="font-size:11px;color:var(--muted)">🔊 이 기기의 영어 음성을 불러오는 중… (안 나오면 아래 '원어민 발음' 링크를 쓰세요)</span>`;
-  return `<select id="enVoiceSel" onchange="try{localStorage.setItem('histara_en_voice',this.value)}catch(e){};speakEn('Hello, how are you today?')" style="font-size:11px;padding:4px 6px;max-width:100%;background:var(--deep);color:var(--text);border:1px solid var(--border);border-radius:7px">
-    ${vs.slice(0,25).map(v=>`<option value="${esc(v.name)}" ${cur&&v.name===cur.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})${enVoiceScore(v)>=25?' ★':''}</option>`).join("")}</select>`;
-}
-let _enTimer=null;
-const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function _enSaved(){ try{ return localStorage.getItem('histara_en_voice')||""; }catch(e){ return ""; } }
-function enDiag(msg){ const el=document.getElementById('enDiag'); if(el) el.innerHTML+=`<div>· ${esc(msg)}</div>`; }
-function speakEn(t){
-  t=String(t||"").trim(); if(!t) return;
-  if(!("speechSynthesis" in window)){ showErr("이 브라우저는 소리 읽기를 지원하지 않아요 — 카드의 '🔈 구글 번역으로 듣기'를 쓰세요"); return; }
-  try{
-    const ss=window.speechSynthesis;
-    if(ss.speaking||ss.pending) ss.cancel();          // 말하는 중일 때만 (iPhone: 매번 cancel 하면 소리가 안 남)
-    const u=new SpeechSynthesisUtterance(t);
-    // iPhone은 목록에 있어도 실제로는 못 쓰는 음성이 있어, 직접 고른 경우가 아니면 음성을 지정하지 않고 언어만 정함
-    const v=(IS_IOS && !_enSaved()) ? null : enVoicePick();
-    if(v){ u.voice=v; u.lang=v.lang; } else u.lang="en-US";
-    u.rate=0.92; u.pitch=1.0; u.volume=1.0;
-    let started=false;
-    u.onstart=()=>{ started=true; enDiag(`재생 시작 ✓ (${v?v.name:"기기 기본 영어 음성"})`); };
-    u.onerror=(e)=>{ enDiag("오류: "+(e&&e.error||"알 수 없음")); if(!started) showErr("소리 읽기 오류("+(e&&e.error||"?")+") — 무음 모드를 끄거나 '🔈 구글 번역으로 듣기'를 쓰세요"); };
-    clearTimeout(_enTimer);
-    _enTimer=setTimeout(()=>{ if(!started){ enDiag("2초 안에 재생이 시작되지 않음"); showErr(IS_IOS
-      ? "소리가 안 나요? 아이폰은 무음 모드(옆 스위치/동작 버튼)가 켜져 있으면 읽기 소리가 꺼져요. 무음을 끄고 볼륨을 올린 뒤 다시 눌러 보세요. 그래도 안 되면 카드의 '🔈 구글 번역으로 듣기'."
-      : "소리가 안 나요? 볼륨을 확인하고, 안 되면 카드의 '🔈 구글 번역으로 듣기'를 쓰세요."); } },2000);
-    ss.speak(u);
-    if(ss.paused) ss.resume();
-  }catch(e){ showErr("이 기기에서 소리 읽기를 지원하지 않아요"); }
-}
-function enSoundCheck(){
-  const el=document.getElementById('enDiag'); if(!el) return;
-  const vs=enVoices();
-  el.innerHTML=`<div>· 기기: ${IS_IOS?"아이폰/아이패드":"그 외"} · 소리 읽기 지원: ${"speechSynthesis" in window?"예":"아니오"}</div><div>· 영어 음성 ${vs.length}개 · 고른 음성: ${esc(_enSaved()||"(자동)")}</div>`;
-  speakEn("Hello. This is a sound check.");
-}
-function _sp(t){ return `<button onclick='speakEn(${JSON.stringify(String(t||"")).replace(/'/g,"&#39;")})' aria-label="읽어 주기" style="background:none;border:none;font-size:17px;cursor:pointer;padding:2px 6px;min-width:34px;min-height:34px;touch-action:manipulation">🔊</button>`; }
-function _yg(word){ return `https://youglish.com/pronounce/${encodeURIComponent(String(word||"").trim())}/english/us`; }
-function _gt(text){ return `https://translate.google.com/?sl=en&tl=ko&op=translate&text=${encodeURIComponent(String(text||""))}`; }
-async function genDailyEnglish(){
-  const box=document.getElementById('englishResult'); if(!box) return;
-  const sit=engSitToday(), sitLbl=(ENG_SITS.find(x=>x[0]===sit)||ENG_SITS[0])[1];
-  liveLog(box,`Emma가 오늘의 한 장을 만드는 중… (${sitLbl})`);
-  const avoid=learnedWords().slice(-80).join(", ");
-  const recent=ENGLISH_ITEMS.filter(x=>x.card).slice(0,10).map(x=>x.card.phrase).join(" | ");
-  const sys=`You are Emma, English coach for a Korean professional in New York: Lead Clinical Lab Technologist (HLA lab, early-morning shift), parent (${kidsNow().map(k=>k.age+"yo").join(", ")||"kids"}), lives in ${MY.area||"New York"}. Intermediate-upper English; wants natural daily conversation and a few advanced words she can actually drop into talk.
-She is busy and likes knowledge that is instantly clear at a glance: keep every field SHORT.
-Avoid words already learned: [${avoid||"none"}]. Avoid repeating these recent phrases: [${recent||"none"}].
-Return ONLY JSON.`;
-  const usr=`오늘 상황: ${sitLbl}. 이 상황에서 이번 주에 실제로 말할 법한 한 문장과, 그 대화에 자연스럽게 넣을 고급 단어 하나.
-JSON: {"situation":"구체적 장면 한 줄 (한국어, 예: 아침 교대 때 동료에게 결과 지연을 알릴 때)","phrase":"자연스러운 영어 한 문장 (원어민이 실제로 쓰는 말, 12단어 이내)","phrase_ko":"뜻","casual":"더 편한 버전","polite":"더 공손한 버전","reply":"상대가 할 법한 대답 한 문장","word":{"word":"advanced word (C1 수준, 실제 대화에서 쓰는 것)","pos":"품사","meaning_ko":"뜻","pron":"한글 발음","instead_of":"대신 쓰던 쉬운 말 (예: very important → crucial)","example_en":"오늘 상황에서 쓰는 예문","example_ko":"번역"},"trap":"한국 사람이 자주 틀리는 점 한 줄","quiz":{"q":"빈칸 문제 (오늘 문장이나 단어로, ___ 사용)","a":"정답"}}`;
-  try{
-    const raw=await callClaude(sys,usr);
-    const g=keyGuard(raw); if(g){box.innerHTML=g; return;}
-    const p=pj(raw);
-    if(p && p.phrase){
-      const now=new Date(), w=p.word||{};
-      const item={ id:now.getTime(), v:12, ts:now.toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),
-        date:localDay(now), sit, card:p, words:w.word?[w]:[], read:true };
-      ENGLISH_ITEMS.unshift(item); persistEnglish();
-      recordHealth("english",true);
-      box.innerHTML="";
-      const hero=document.getElementById('english-today'); if(hero) hero.innerHTML=englishCardHTML(item);
-      const list=document.getElementById('english-saved'); if(list) list.innerHTML=englishSavedHTML();
-    } else { box.innerHTML=rawFailBox("영어 한 장"); }
-  }catch(e){ box.innerHTML=`<div style="font-size:11px;color:var(--warn)">오류: ${esc(e.message||e)}</div>`; }
-}
-function englishCardHTML(it){
-  const c=it.card||{}, w=c.word||{}, Y="#f59e0b";
-  const sitLbl=(ENG_SITS.find(x=>x[0]===it.sit)||["",""])[1];
-  return `<div class="card" style="border:1px solid rgba(245,158,11,.45);background:linear-gradient(160deg,rgba(245,158,11,.12),rgba(245,158,11,.02));padding:15px;margin-bottom:10px">
-    <div style="font-size:11px;color:var(--sub)">${esc(it.date)} · ${esc(sitLbl)}</div>
-    <div style="font-size:11px;color:${Y};margin-top:3px">${esc(c.situation||"")}</div>
-    <div style="font-size:19px;font-weight:800;line-height:1.35;margin:8px 0 2px">${esc(c.phrase||"")}${_sp(c.phrase)}</div>
-    <div style="font-size:12px;color:var(--sub)">${esc(c.phrase_ko||"")}</div>
-    <div style="display:flex;gap:6px;margin-top:9px">
-      <div style="flex:1;background:var(--deep);border-radius:8px;padding:7px"><div style="font-size:11px;color:var(--sub)">편하게</div><div style="font-size:11px">${esc(c.casual||"")}${_sp(c.casual)}</div></div>
-      <div style="flex:1;background:var(--deep);border-radius:8px;padding:7px"><div style="font-size:11px;color:var(--sub)">공손하게</div><div style="font-size:11px">${esc(c.polite||"")}${_sp(c.polite)}</div></div>
-    </div>
-    ${c.reply?`<div style="font-size:11px;margin-top:7px;color:var(--sub)">↪ 상대: <span style="color:var(--text)">${esc(c.reply)}</span>${_sp(c.reply)}</div>`:""}
-    ${w.word?`<div style="margin-top:11px;padding:11px;border-radius:10px;background:rgba(0,0,0,.25)">
-      <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap"><span style="font-size:11px;color:${Y};font-weight:800">💎 오늘의 고급 단어</span>
-        <span style="font-size:18px;font-weight:800;color:${Y}">${esc(w.word)}</span>${_sp(w.word)}<span style="font-size:11px;color:var(--sub)">${esc(w.pos||"")} · ${esc(w.pron||"")}</span></div>
-      <div style="font-size:12px;margin-top:2px">${esc(w.meaning_ko||"")}${w.instead_of?` <span style="font-size:11px;color:var(--mint)">· ${esc(w.instead_of)}</span>`:""}</div>
-      <div style="font-size:12px;margin-top:6px;line-height:1.5">${esc(w.example_en||"")}${_sp(w.example_en)}</div>
-      <div style="font-size:11px;color:var(--sub)">${esc(w.example_ko||"")}</div>
-    </div>`:""}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
-      ${w.word?`<a href="${_yg(w.word)}" target="_blank" class="pill" style="text-decoration:none;font-size:11px">🎧 원어민 발음: ${esc(w.word)}</a>`:""}
-      <a href="${_gt(c.phrase)}" target="_blank" class="pill" style="text-decoration:none;font-size:11px">🔈 구글 번역으로 듣기</a>
-    </div>
-    ${c.trap?`<div style="font-size:11px;color:var(--rose);margin-top:8px">⚠️ ${esc(c.trap)}</div>`:""}
-    ${c.quiz&&c.quiz.q?`<details style="margin-top:8px;font-size:11px"><summary style="cursor:pointer;color:${Y}">⚡ 10초 퀴즈: ${esc(c.quiz.q)}</summary><div style="margin-top:4px;font-weight:700">${esc(c.quiz.a||"")}</div></details>`:""}
-  </div>`;
-}
-
-function englishWordCard(w){
-  return `<div style="background:rgba(0,0,0,.2);border-radius:9px;padding:11px;margin-bottom:8px">
-    <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
-      <span style="font-size:16px;font-weight:800;color:#f59e0b">${esc(w.word||"")}</span>
-      ${w.pos?`<span style="font-size:11px;color:var(--sub)">${esc(w.pos)}</span>`:""}
-      ${w.pron?`<span style="font-size:11px;color:var(--sky)">🔊 ${esc(w.pron)}</span>`:""}
-    </div>
-    <div style="font-size:12px;color:var(--text);margin-top:3px">뜻: ${esc(w.meaning_ko||"")}</div>
-    ${w.example_en?`<div style="margin-top:6px;font-size:12px;line-height:1.5"><span style="color:#f59e0b;font-weight:700">EN</span> ${esc(w.example_en)}</div>`:""}
-    ${w.example_ko?`<div style="font-size:11px;color:var(--sub);line-height:1.5">${esc(w.example_ko)}</div>`:""}
-    ${w.tip?`<div style="margin-top:6px;padding:7px 9px;background:rgba(245,158,11,.07);border-radius:7px;font-size:11px;line-height:1.5"><b style="color:#f59e0b">💡 팁</b> ${esc(w.tip)}</div>`:""}
-  </div>`;
-}
-function englishItemCard(r){
-  const open=STATE.openEnglish===r.id;
-  const wcount=(r.words||[]).length;
-  const preview=r.card?(r.card.phrase||""):(r.words||[]).map(w=>w.word).join(", ");
-  return `<div class="card" style="padding:11px;margin-bottom:8px;border-left:3px solid #f59e0b">
-    <div style="display:flex;align-items:center;gap:8px">
-      <div onclick="toggleEnglishItem(${r.id})" style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0">
-        <span style="font-size:14px;flex-shrink:0">📚</span>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:11px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.date||"")} · ${esc(preview)}</div>
-          <div style="font-size:11px;color:var(--sub);margin-top:2px">🕒 ${esc(r.ts)} · ${r.card?("💎 "+esc((r.card.word||{}).word||"")):("단어 "+wcount+"개")}</div>
-        </div>
-      </div>
-      <button onclick="confirmDelEnglish(${r.id})" title="삭제" style="background:rgba(248,112,144,.1);color:var(--rose);border:1px solid rgba(248,112,144,.3);font-size:11px;border-radius:7px;padding:5px 9px;cursor:pointer;flex-shrink:0">🗑</button>
-      <span onclick="toggleEnglishItem(${r.id})" style="color:var(--muted);font-size:11px;flex-shrink:0;cursor:pointer">${open?'▲':'▼'}</span>
-    </div>
-    ${open?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-      ${r.card?englishCardHTML(r):`${r.theme?`<div style="font-size:11px;color:#f59e0b;margin-bottom:7px">🗒️ ${esc(r.theme)}</div>`:""}${(r.words||[]).map(englishWordCard).join("")}`}
-    </div>`:""}
-  </div>`;
-}
-function toggleEnglishItem(id){ STATE.openEnglish=(STATE.openEnglish===id?null:id); const l=document.getElementById('english-saved'); if(l) l.innerHTML=englishSavedHTML(); }
-function confirmDelEnglish(id){ const it=ENGLISH_ITEMS.find(x=>x.id===id); const nm=it?((it.words||[]).map(w=>w.word).join(", ")):""; if(confirm(`이 학습 기록을 삭제할까요?\n\n"${nm}"\n\n삭제하면 되돌릴 수 없어요.`)){ ENGLISH_ITEMS=ENGLISH_ITEMS.filter(x=>x.id!==id); persistEnglish(); const l=document.getElementById('english-saved'); if(l) l.innerHTML=englishSavedHTML(); } }
-function englishSavedHTML(){
-  if(!ENGLISH_ITEMS.length) return `<div class="lbl" style="color:#f59e0b;margin-top:14px">📖 지난 학습 (0)</div><div style="font-size:11px;color:var(--muted);text-align:center;padding:10px">아직 학습 기록이 없어요. 위 버튼으로 오늘의 단어를 받아보세요.</div>`;
-  let h=`<div class="lbl" style="color:#f59e0b;margin-top:14px">📖 지난 학습 (${ENGLISH_ITEMS.length}) <span style="font-size:11px;color:var(--muted);font-weight:400">· 탭하면 펼쳐져요</span></div>`;
-  ENGLISH_ITEMS.forEach(r=>h+=englishItemCard(r));
-  return h;
-}
-function renderEnglish(){
-  const today=ENGLISH_ITEMS.find(x=>x.card && x.date===localDay());
-  const sit=engSitToday();
-  return `<div style="padding:14px 14px 8px">
-    <h2>📚 영어 한 장</h2>
-    <div class="pg-sub">Emma · 오늘 바로 쓸 한 문장 + 고급 단어 하나 · 🔊 누르면 읽어 줘요</div>
-  </div>
-  <div style="padding:0 14px 20px">
-    <div style="margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:11px;color:var(--sub)">🔊 읽어 주는 목소리</span>${enVoiceSelect()}</div>
-    <details style="margin-bottom:9px;font-size:11px;color:var(--sub);line-height:1.7">
-      <summary style="cursor:pointer;color:#f59e0b">🎧 기계음 같으면 — 기기에 자연스러운 영어 음성 넣기 (한 번만)</summary>
-      <div style="padding:6px 2px">
-      <b>아이폰</b>: 설정 › 손쉬운 사용 › 읽기 및 말하기(iOS 17 이하는 '음성 콘텐츠') › 음성 › 영어 › <b>'프리미엄'</b>(없으면 '향상됨') 음성 하나 다운로드 → Histara를 완전히 닫았다 다시 열고 위 목록에서 ★ 음성 선택<br>
-      <b>윈도우 노트북</b>: <b>Microsoft Edge</b> 브라우저로 Histara를 열면 'Aria/Jenny (Natural)' 같은 자연스러운 음성이 목록에 나와요 (크롬은 'Google US English')<br>
-      <b>리눅스 Mint</b>: 파이어폭스는 기계음뿐이에요 → 크롬/엣지로 열거나, 카드의 🎧 원어민 발음 · 🔈 구글 번역 듣기를 쓰세요
-      </div>
-    </details>
-    <div style="font-size:11px;color:var(--sub);margin-bottom:9px;line-height:1.6">🔇 <b>아이폰에서 🔊가 안 들리면</b> 먼저 <b>무음 모드</b>(옆 스위치·동작 버튼)를 끄세요 — 사파리의 읽기 소리는 무음 모드에서 꺼져요.
-      <button class="pill" style="font-size:11px;margin-left:4px" onclick="enSoundCheck()">🔧 소리 점검</button>
-      <div id="enDiag" style="font-size:11px;color:var(--muted);margin-top:4px"></div></div>
-    <div style="margin-bottom:8px">${ENG_SITS.map(([id,l])=>`<span class="pill ${sit===id?'pill-on':''}" onclick="STATE.engSit='${id}';renderAll()">${l}</span>`).join("")}</div>
-    <div id="english-today">${today?englishCardHTML(today):`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">오늘의 한 장이 아직 없어요.</div>`}</div>
-    <button class="btn-gold" style="background:#f59e0b;color:#10151f" onclick="genDailyEnglish()">${today?'🔄 이 상황으로 한 장 더':'📖 오늘의 한 장 받기'}</button>
-    <div id="englishResult" style="margin-top:10px"></div>
-    <div id="english-saved">${englishSavedHTML()}</div>
-  </div>`;
-}
-
 function renderContent(){
   const c=document.getElementById("content");
-  if(STATE.tab==="brief") STATE.tab="home";   // v12: 브리핑룸 폐지
+  if(["brief","english","team","agents","meetings","recruit","office"].includes(STATE.tab)) STATE.tab="home";   // v12 브리핑룸 · v15.72 영어·팀 폐지
   if(STATE.tab==="home")     c.innerHTML=renderHome();
-  else if(STATE.tab==="office")   c.innerHTML=renderOffice();
-  else if(STATE.tab==="team")     c.innerHTML=renderTeam();
   else if(STATE.tab==="studio")   c.innerHTML=renderStudio();
   else if(STATE.tab==="family")   c.innerHTML=renderFamily();
-  else if(STATE.tab==="english")  c.innerHTML=renderEnglish();
   else if(STATE.tab==="invest")   c.innerHTML=renderInvest();
   else if(STATE.tab==="advisor")  c.innerHTML=renderAdvisor();
   else if(STATE.tab==="security") c.innerHTML=renderSecurity();
-  else if(STATE.tab==="agents")   c.innerHTML=renderAgents();
-  else if(STATE.tab==="meetings") c.innerHTML=renderMeetings();
-  else if(STATE.tab==="recruit")  c.innerHTML=renderRecruit();
 }
 
 // HOME MENU MAP — all sections at a glance, no horizontal scrolling
 function renderHome(){
   const hour=new Date().getHours();
   const greet = hour<5?"늦은 밤이에요":hour<12?"좋은 아침이에요":hour<14?"근무 중 잠깐이세요?":hour<18?"오후예요":"좋은 저녁이에요";
-  const pend = (typeof RECRUIT_PROPOSALS!=='undefined') ? RECRUIT_PROPOSALS.filter(r=>!recruitedIds.has(r.id)&&!dismissedRecruit.has(r.id)).length : 0;
   const noKey = !(typeof API_KEY!=='undefined' && API_KEY);
   const ideaDone = (typeof lastIdeaDate==='function') && lastIdeaDate()===(typeof todayKey==='function'?todayKey():"");
 
@@ -3889,23 +3625,20 @@ function renderHome(){
     family:   u.family>0 ? {kind:"new", label:"NEW "+u.family} : null,
     invest:   u.invest>0 ? {kind:"new", label:"NEW "+u.invest} : null,
     advisor:  u.advisor>0 ? {kind:"new", label:"NEW "+u.advisor} : null,
-    team:     pend>0 ? {kind:"confirm", label:"승인 필요"} : null,
     security: noKey ? {kind:"confirm", label:"확인 필요"} : null,
   };
 
   const tiles=[
     {id:"studio",  ic:"🎬", c:"--rose",  name:"콘텐츠 스튜디오", desc:"만든 쇼츠 모아 보기"},
     {id:"family",  ic:"🧺", c:"--ok",    name:"가족 여가", desc:"날씨·계절·아이 나이 맞춤"},
-    {id:"english", ic:"📚", c:"--gold",  name:"영어 한 장", desc:"오늘 쓸 표현 + 고급 단어"},
     {id:"advisor", ic:"🔬", c:"--hla",   name:"자문센터", desc:"질문·논문·표준·저장 글"},
-    {id:"team",    ic:"👥", c:"--violet",name:"팀", desc:`${AGENTS.length}명 · 회의 · 개편`},
-    {id:"security",ic:"🛡️", c:"--mint",  name:"보안·키·사용량",  desc:"키 관리 · 기능별 비용"},
+    {id:"security",ic:"🛡️", c:"--mint",  name:"보안·키·사용량",  desc:"키 관리 · 기능별 비용"},   // v15.72 영어·팀 지움 → 4칸
   ];
   const tileHTML = tiles.map(t=>{
     const col=`var(${t.c})`;
     const f=flags[t.id];
     const flagHTML = f?`<span class="tile-flag flag-${f.kind}">${f.kind==="confirm"?"● ":""}${f.label}</span>`:"";
-    return `<div class="tile" style="border-top:2px solid ${col}${f&&f.kind==="confirm"?";border-color:var(--rose)44":""}${t.id==="studio"?";grid-column:1/-1":""}" onclick="go('${t.id}')">
+    return `<div class="tile" style="border-top:2px solid ${col}${f&&f.kind==="confirm"?";border-color:var(--rose)44":""}${(t.id==="studio"||t.id==="security")?";grid-column:1/-1":""}" onclick="go('${t.id}')">
       ${flagHTML}
       <div>
         <div class="tile-ic" style="background:${col}1f">${t.ic}</div>
@@ -3923,196 +3656,9 @@ function renderHome(){
     <div class="home-grid">
       ${tileHTML}
     </div>
-    <div style="text-align:center;margin-top:18px;font-size:11px;color:var(--muted)">Histara World · ${AGENTS.length} agents · 만 ${ageNow()}세 · 은퇴 D-${yearsToRetire()}년</div>
+    <div style="text-align:center;margin-top:18px;font-size:11px;color:var(--muted)">Histara World · 실제 팀 ${AGENTS.filter(a=>a.team==="mint").length} · 만 ${ageNow()}세 · 은퇴 D-${yearsToRetire()}년</div>
   </div>`;
 }
-// ── 팀 (v12: 에이전트·회의·개편·운영 상태를 한 탭으로) ──
-function renderTeam(){
-  const t=STATE.teamTab||"agents";
-  const sub=[["agents","👥 팀원"],["meetings","💬 회의"],["recruit","🔄 개편 기록"],["office","🏢 운영 상태"]];
-  const body = t==="meetings"?renderMeetings() : t==="recruit"?renderRecruit() : t==="office"?renderOffice() : renderAgents();
-  return `<div style="padding:12px 14px 0;display:flex;gap:6px;flex-wrap:wrap">
-    ${sub.map(([id,l])=>`<button class="pill ${t===id?'pill-on':''}" onclick="STATE.teamTab='${id}';renderAll()">${l}</button>`).join("")}
-  </div>${body}`;
-}
-function dismissAria(id){ markReportRead(id); renderAll(); }
-
-// ═══════════════════════════════════
-//  OFFICE
-// ═══════════════════════════════════
-function renderOffice(){
-  let stars="";
-  for(let i=0;i<25;i++){
-    const x=Math.random()*100,y=Math.random()*100,s=Math.random()*1.8+.6,d=Math.random()*4;
-    stars+=`<div class="star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s"></div>`;
-  }
-  const layers=["command","hla","science","creative","family","finance","security"];
-  let floor="";
-  layers.forEach((lk,li)=>{
-    if(li>0)floor+=`<div class="floor-div"></div>`;
-    const lm=LAYER_META[lk];
-    const group=AGENTS.filter(a=>a.layer===lk);
-    floor+=`<div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0">
-      <div style="font-size:6.5px;letter-spacing:1.5px;color:${lm.color};font-weight:700;margin-bottom:7px;text-align:center">${lm.label}</div>
-      <div style="display:flex;gap:4px">`;
-    group.forEach(a=>{
-      const bub=a.bubbles[Math.floor(Math.random()*a.bubbles.length)];
-      floor+=`<div class="office-section" onclick="selectAgent('${a.id}')">
-        <div class="av-wrap">
-          <div class="speech-bub" style="animation-delay:${Math.random()*6}s">${bub}</div>
-          <div class="avatar ${a.status}" style="background:radial-gradient(circle at 35% 35%,${a.color}55,${a.color}11);border:2px solid ${a.color}66">${a.emoji}</div>
-        </div>
-        <div class="av-name" style="color:${a.color}">${a.name}</div>
-        <div class="desk"></div>
-      </div>`;
-    });
-    floor+=`</div></div>`;
-  });
-
-  const stCnt={meeting:AGENTS.filter(a=>a.status==="meeting").length,
-    busy:AGENTS.filter(a=>a.status==="busy"||a.status==="work").length,
-    rest:AGENTS.filter(a=>a.status==="rest").length};
-
-  return `<div style="padding:14px 14px 8px">
-    <h2>Agency World</h2>
-    <div class="pg-sub">실시간 오피스 · 캐릭터 탭 → 상세 정보</div>
-  </div>
-  <div style="padding:0 14px">
-  <div class="office-wrap">
-    <div class="office-sky">${stars}</div>
-    <div class="office-floor">${floor}</div>
-    <div style="padding:8px 12px;display:flex;gap:12px;border-top:1px solid var(--border)">
-      <span style="font-size:11px;color:var(--sub)">🟡 회의 ${stCnt.meeting}</span>
-      <span style="font-size:11px;color:var(--sub)">🟢 업무 ${stCnt.busy}</span>
-      <span style="font-size:11px;color:var(--sub)">💤 휴식 ${stCnt.rest}</span>
-      <span style="font-size:11px;color:var(--sub);margin-left:auto">총 ${AGENTS.length}명</span>
-    </div>
-  </div>
-  ${renderOpsStatus()}
-  ${STATE.selectedAgent?renderAgentDetail(STATE.selectedAgent):renderQuickStats()}
-  </div>`;
-}
-
-function renderOpsStatus(){
-  const keys=Object.keys(OPS_AREAS);
-  const failing=keys.filter(k=>areaStatus(k)==="fail");
-  const idle=keys.filter(k=>areaStatus(k)==="idle");
-  const ok=keys.filter(k=>areaStatus(k)==="ok");
-  const headColor = failing.length?"var(--danger)":(ok.length?"var(--mint)":"var(--gold)");
-  const headMsg = failing.length
-    ? `${failing.length}개 영역 점검 필요 — 보완 회의를 권장해요`
-    : (ok.length? `${ok.length}개 영역 정상 작동 중` : `각 기능을 한 번씩 실행하면 상태가 표시돼요`);
-  let rows="";
-  keys.forEach(k=>{
-    const a=OPS_AREAS[k]; const st=areaStatus(k); const m=OPS_STATUS_META[st]||OPS_STATUS_META.idle;
-    const h=HEALTH[k];
-    rows+=`<div style="display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">
-      <span style="width:8px;height:8px;border-radius:50%;background:${m.dot};flex-shrink:0;box-shadow:0 0 6px ${m.dot}66"></span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;font-weight:600">${a.label}</div>
-        <div style="font-size:11px;color:var(--sub)">${a.agents.join(" · ")}${h&&h.ts?` · ${h.ts}`:""}</div>
-      </div>
-      <span style="font-size:11px;font-weight:700;color:${m.dot}">${m.label}</span>
-    </div>`;
-  });
-  return `<div class="card" style="border-color:${headColor}44;margin-bottom:11px">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-      <div style="width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5c84244,#f5c84211);border:2px solid #f5c84255;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🧭</div>
-      <div style="flex:1">
-        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--gold)">ADM-00 Atlas · 운영 상태</div>
-        <div style="font-size:11px;color:${headColor};margin-top:1px">${headMsg}</div>
-      </div>
-    </div>
-    ${rows}
-    <button class="btn-gold" style="margin-top:11px;${failing.length?'':'background:var(--muted);color:var(--sub)'}" onclick="convene()">
-      ${failing.length?'🛠 보완 회의 소집':'🧭 운영 점검 회의 소집'}
-    </button>
-    <div id="conveneResult" style="margin-top:9px"></div>
-  </div>`;
-}
-
-async function convene(){
-  const box=document.getElementById("conveneResult");
-  if(!box)return;
-  const keys=Object.keys(OPS_AREAS);
-  const failing=keys.filter(k=>areaStatus(k)==="fail").map(k=>OPS_AREAS[k].label);
-  const idle=keys.filter(k=>areaStatus(k)==="idle").map(k=>OPS_AREAS[k].label);
-  box.innerHTML=`<div class="spinner"></div><div class="loading-txt">Atlas가 회의를 소집하는 중...</div>`;
-  const sys=`You are Atlas (ADM-00), Operations Administrator of the Histara Agency.
-Team (v12): ${AGENTS.map(a=>a.name+' — '+a.role).join('; ')}.
-You monitor whether each team performs its role and convene meetings to fix gaps. Respond in Korean. Return ONLY JSON.`;
-  const usr=`Failing areas: ${failing.length?failing.join(", "):"(없음)"}. Not-yet-run areas: ${idle.length?idle.join(", "):"(없음)"}.
-Convene an operations meeting. JSON: {"title":"회의 제목","attendees":["담당 에이전트들"],"agenda":["안건1","안건2"],"resolutions":["보완책1","보완책2","보완책3"],"owner":"후속 책임 주체","summary":"한 줄 요약"}`;
-  const raw=await callClaude(sys,usr);
-  const _g=keyGuard(raw); if(_g){box.innerHTML=_g; return;}
-  const p=pj(raw);
-  if(p){
-    recordHealth("meeting",true);
-    // add to meetings log + save to report inbox
-    const mtg={id:Date.now(), title:p.title||"운영 점검 회의", team:(p.attendees||["Atlas"]),
-      time:new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),
-      status:"완료", results:(p.resolutions||[])};
-    if(typeof MEETINGS!=='undefined') MEETINGS.unshift(mtg);
-    let h=`<div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:6px">${esc(p.title)}</div>`;
-    h+=`<div style="font-size:11px;color:var(--sub);margin-bottom:8px">참석: ${(p.attendees||[]).join(" · ")}</div>`;
-    if((p.agenda||[]).length){ h+=`<div class="lbl" style="color:var(--gold)">안건</div>`; p.agenda.forEach(x=>h+=`<div class="row-item"><div class="dot" style="background:var(--gold)"></div><span>${esc(x)}</span></div>`); }
-    h+=`<div class="lbl" style="margin-top:8px;color:var(--mint)">보완책</div>`;
-    (p.resolutions||[]).forEach(x=>h+=`<div class="row-item"><div class="dot" style="background:var(--mint)"></div><span>${esc(x)}</span></div>`);
-    if(p.owner) h+=`<div style="font-size:11px;color:var(--sub);margin-top:8px">후속 책임: <b style="color:var(--text)">${esc(p.owner)}</b></div>`;
-    stageReport("briefing","Atlas (ADM-00)", esc(p.title), h, p.summary||"");
-    box.innerHTML=`<div class="card" style="border-color:rgba(47,232,160,.3)">${h}${saveBar("회의록 보고함에 저장")}</div>`;
-  } else { recordHealth("meeting",false); box.innerHTML=`<div class="card" style="color:var(--danger);font-size:12px;text-align:center;padding:16px">회의 소집 실패 — 잠시 후 다시 시도하세요.</div>`; }
-}
-
-function renderQuickStats(){
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-    ${[
-      {n:"44", l:"Total Agents", c:"var(--gold)"},
-      {n:"7",  l:"Teams",       c:"var(--sky)"},
-      {n:"3",  l:"회의 진행",    c:"var(--violet)"},
-      {n:"3",  l:"신규 충원 ✓",  c:"var(--ok)"},
-    ].map(s=>`
-    <div class="card" style="text-align:center;padding:12px">
-      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:${s.c}">${s.n}</div>
-      <div style="font-size:11px;color:var(--sub)">${s.l}</div>
-    </div>`).join("")}
-  </div>`;
-}
-
-function selectAgent(id){
-  STATE.selectedAgent=STATE.selectedAgent===id?null:id;
-  renderAll();
-  setTimeout(()=>{const el=document.getElementById("agent-detail");if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"});},80);
-}
-
-function renderAgentDetail(id){
-  const a=AGENTS.find(x=>x.id===id);if(!a)return "";
-  const lm=LAYER_META[a.layer];
-  const stLabel={meeting:"🟡 회의중",busy:"🟢 업무중",work:"🔵 작업중",rest:"💤 휴식중"}[a.status]||"–";
-  return `<div id="agent-detail" class="card" style="border-color:${a.color};margin-top:10px">
-    <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
-      <div style="width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:24px;
-        background:radial-gradient(circle at 35% 35%,${a.color}44,${a.color}11);border:2px solid ${a.color}55;flex-shrink:0">${a.emoji}</div>
-      <div style="flex:1">
-        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;color:${a.color}">${a.id} · ${lm.label}</div>
-        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700">${a.name}</div>
-        <div style="font-size:11px;color:var(--sub)">${a.role}</div>
-      </div>
-      <div style="text-align:right;flex-shrink:0">
-        ${(()=>{const os=agentOps(a.id);const m=OPS_STATUS_META[os];return `<div style="font-size:18px">${m.icon}</div><div style="font-size:11px;font-weight:700;color:${m.dot};margin-top:2px">${m.label}</div>`;})()}
-      </div>
-    </div>
-    <div style="font-size:11px;color:var(--sub);font-style:italic;padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">"${a.personality}"</div>
-    <div style="margin-top:8px">${a.skills.map(s=>`<span class="tag" style="background:${a.color}15;color:${a.color}">${s}</span>`).join("")}</div>
-    <div style="margin-top:10px">
-      <div class="lbl">주요 업무</div>
-      ${a.tasks.map(t=>`<div class="row-item"><div class="dot" style="background:${a.color}"></div><span>${t}</span></div>`).join("")}
-      <div class="lbl" style="margin-top:8px">협업 대상</div>
-      <div>${a.collab.map(c=>`<span class="chip" style="background:rgba(245,200,66,.1);color:var(--gold)">${c}</span>`).join("")}</div>
-    </div>
-  </div>`;
-}
-
 // ═══════════════════════════════════
 //  ADVISOR CENTER — 핵심 신규 탭
 // ═══════════════════════════════════
@@ -4317,7 +3863,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
     const _g0=keyGuard(raw); if(_g0){box.innerHTML=_g0; return;}
     const p0=pj(raw); if(!p0){ recordHealth("paper",false); box.innerHTML=rawFailBox("주간 동향"); return; }
     await new Promise(r=>setTimeout(r,2000));
-    liveLog(box,"② Dr. Müller가 동향·실무 연관성·콘텐츠 아이디어 정리 중...");
+    liveLog(box,"② Dr. Han이 동향·실무 연관성·콘텐츠 아이디어 정리 중...");
     const raw2=await callClaude(sys,
       `For this week's HLA/immunogenetics themes, give forward-looking synthesis. JSON: {"trend":"앞으로의 동향 3문장 (technical terms in English)","clinical_relevance":"우리 HLA lab 실무 의미 2문장","idea":"일반 독자용 콘텐츠 아이디어 1개"}`);
     const _g1=keyGuard(raw2); if(_g1){box.innerHTML=_g1; return;}
@@ -4343,286 +3889,14 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
       const nowStr=new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
       // persist as "today's digest" + save to inbox (dedup by title → one per day)
       try{ localStorage.setItem('histara_digest', JSON.stringify({dateKey:todayKey(), html:h, ts:nowStr})); }catch(e){}
-      addReport({type:"digest", agent:"Scout · Dr. Müller",
+      addReport({type:"digest", agent:"Scout · Dr. Han",
         title:"📈 "+dayName()+"요일 주간 동향 ("+nowStr.split(" ")[0]+")", html:h, summary:p.intro||(p.reads&&p.reads[0]?p.reads[0].title:"")});
-      stageReport("digest","Scout · Dr. Müller", dayName()+"요일 주간 동향", h, p.intro||"");
+      stageReport("digest","Scout · Dr. Han", dayName()+"요일 주간 동향", h, p.intro||"");
       rerenderSection("advisor");
       box.innerHTML=h+saveBar("동향 다시 저장");
       renderTabs();
     } else { recordHealth("paper",false); box.innerHTML=rawFailBox("주간 동향"); }
   }catch(err){ showErr("genDigest: "+(err&&err.message?err.message:err)); box.innerHTML=`<div class="card" style="color:var(--danger);font-size:11px;padding:14px">처리 중 오류: ${esc(String(err&&err.message?err.message:err))}</div>`; }
-}
-
-// ═══════════════════════════════════
-//  AGENTS TAB
-// ═══════════════════════════════════
-function renderAgents(){
-  const layers=["command","hla","science","creative","family","edu","finance","security"];
-  const _ym=localDay().slice(0,7);
-  const _fu={}; usageByFeature(_ym,_ym).forEach(r=>_fu[r.k]=r);
-  const agentUse=(id)=>{ let calls=0,cost=0; Object.entries(FEATURE_AGENTS).forEach(([f,ids])=>{ if(ids.includes(id)&&_fu[f]){ calls+=_fu[f].calls; cost+=_fu[f].cost/ids.length; } }); return {calls,cost}; };
-  let html=`<div style="padding:14px 14px 8px"><h2>팀원 ${AGENTS.length}명</h2><div class="pg-sub">v12 개편 · 이번 달 일한 기능의 호출 수·비용으로 쓸모를 봐요 · 탭하면 상세</div></div>
-  <div style="padding:0 14px">${featureUsageHTML(_ym,_ym,"📊 이번 달 기능별 일한 양")}`;
-  layers.forEach(lk=>{
-    const lm=LAYER_META[lk];
-    const group=AGENTS.filter(a=>a.layer===lk);
-    if(!group.length) return;
-    html+=`<div style="font-size:11px;letter-spacing:2px;font-weight:700;color:${lm.color};margin:14px 0 8px">${lm.label} (${group.length})</div>`;
-    group.forEach(a=>{
-      const isOpen=STATE.selectedAgent===a.id;
-      const stLabel={meeting:"🟡",busy:"🟢",work:"🔵",rest:"💤"}[a.status]||"⚪";
-      const gs=agentStats(a.name);
-      const lvl=gs?Math.min(5,1+Math.floor(gs.count/5)):1; // simple level from activity count
-      html+=`<div class="agent-card ${isOpen?'open':''}" onclick="selectAgent('${a.id}')">
-        <div style="display:flex;gap:10px;align-items:center">
-          <div style="width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;
-            background:radial-gradient(circle at 35% 35%,${a.color}44,${a.color}11);border:2px solid ${a.color}44">${a.emoji}</div>
-          <div style="flex:1">
-            <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:${a.color}">${a.id}${a.isNew?' · <span style="color:var(--gold)">NEW</span>':""}</div>
-            <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">${a.name}</div>
-            <div style="font-size:11px;color:var(--sub)">${a.role}</div>
-            ${(()=>{const u=agentUse(a.id); return u.calls?`<div style="font-size:11px;color:var(--mint);margin-top:2px">📊 이번 달 담당 기능 ${u.calls}회 · 약 $${u.cost.toFixed(3)}</div>`:(a.id==="CMD-00"?"":`<div style="font-size:11px;color:var(--muted);margin-top:2px">이번 달 아직 일 없음</div>`);})()}
-          </div>
-          <div style="text-align:right;flex-shrink:0">
-            ${(()=>{const os=agentOps(a.id);const m=OPS_STATUS_META[os];return `<div style="font-size:17px">${m.icon}</div><div style="font-size:11px;font-weight:700;color:${m.dot}">${m.label}</div>`;})()}
-          </div>
-        </div>
-        ${isOpen?`<div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
-          <div style="font-size:11px;color:var(--sub);font-style:italic;margin-bottom:8px">"${a.personality}"</div>
-          <div>${a.skills.map(s=>`<span class="tag" style="background:${a.color}15;color:${a.color}">${s}</span>`).join("")}</div>
-          <div class="lbl" style="margin-top:10px">업무</div>
-          ${a.tasks.map(t=>`<div class="row-item"><div class="dot" style="background:${a.color}"></div><span>${t}</span></div>`).join("")}
-          ${gs?`<div class="lbl" style="margin-top:8px">🌱 성장 기록</div>
-          <div style="font-size:11px;color:var(--text);line-height:1.6">지금까지 <b style="color:var(--mint)">${gs.count}회</b> 활동 · <b>${gs.domains}개 분야</b> 경험 · Lv.${lvl}<br>최근 작업: ${esc(gs.last||"—")}</div>`:""}
-          <div class="lbl" style="margin-top:8px">협업</div>
-          <div>${a.collab.map(c=>`<span class="chip" style="background:rgba(245,200,66,.1);color:var(--gold)">${c}</span>`).join("")}</div>
-        </div>`:""}
-      </div>`;
-    });
-  });
-  html+=`</div>`;
-  return html;
-}
-
-// ═══════════════════════════════════
-//  MEETINGS TAB
-// ═══════════════════════════════════
-function renderMeetings(){
-  const stCol={완료:"var(--ok)",진행중:"var(--warn)",예정:"var(--sub)"};
-  const stBg ={완료:"rgba(47,232,160,.1)",진행중:"rgba(245,200,66,.1)",예정:"rgba(42,58,84,.4)"};
-  let html=`<div style="padding:14px 14px 8px"><h2>팀 회의 & 결과</h2><div class="pg-sub">회의 요약 · 결정사항 · 진행현황</div></div>
-  <div style="padding:0 14px">
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
-    ${[{n:MEETINGS.filter(m=>m.status==="완료").length,l:"완료",c:"var(--ok)"},
-       {n:MEETINGS.filter(m=>m.status==="진행중").length,l:"진행중",c:"var(--warn)"},
-       {n:MEETINGS.filter(m=>m.status==="예정").length,l:"예정",c:"var(--sub)"}].map(s=>`
-    <div class="card" style="text-align:center;padding:11px">
-      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:${s.c}">${s.n}</div>
-      <div style="font-size:11px;color:var(--sub)">${s.l}</div>
-    </div>`).join("")}
-  </div>`;
-  MEETINGS.forEach(m=>{
-    const col=stCol[m.status],bg=stBg[m.status];
-    const partEmoji=m.team.map(tid=>{const ag=agentOf(tid);return ag?ag.emoji:"👤";});
-    html+=`<div class="meeting-card">
-      <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px">
-        <div style="width:32px;height:32px;border-radius:9px;background:rgba(176,136,248,.12);
-          display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0">
-          ${m.status==="완료"?"✅":m.status==="진행중"?"⚡":"🕐"}</div>
-        <div style="flex:1">
-          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">${m.title}</div>
-          <div style="font-size:11px;color:var(--sub)">${m.time}</div>
-        </div>
-        <span style="font-size:11px;font-weight:700;padding:3px 7px;border-radius:5px;background:${bg};color:${col};flex-shrink:0">${m.status}</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px">
-        <div style="display:flex">${partEmoji.map(e=>`<div style="width:20px;height:20px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;margin-left:-4px">${e}</div>`).join("")}</div>
-        <div style="font-size:11px;color:var(--sub)">${m.team.join(' · ')}</div>
-      </div>
-      <div style="background:rgba(0,0,0,.2);border-radius:8px;padding:9px">
-        <div class="lbl" style="color:${col}">결과 요약</div>
-        ${m.results.map(r=>`<div class="row-item"><div class="dot" style="background:${col}"></div><span>${r}</span></div>`).join("")}
-      </div>
-    </div>`;
-  });
-  html+=`<div style="margin-top:4px">
-    <div class="lbl" style="color:var(--sky)">📋 전체 회의 진행 (초안 포함 → 결론 → 다음 회의)</div>
-    <input id="meetInput" placeholder="회의 주제 입력 (예: 다음 블로그 콘텐츠 방향)" style="margin-bottom:8px" onkeydown="if(event.key==='Enter')runFullMeeting()">
-    <div style="margin-bottom:8px">
-      ${["다음 콘텐츠 초안 기획","유튜브 첫 영상 주제","전자책 1권 방향","월간 운영 점검"].map(q=>`<span class="pill" onclick="document.getElementById('meetInput').value='${q}';runFullMeeting()">${q}</span>`).join("")}
-    </div>
-    <button class="btn-gold" style="background:var(--sky)" onclick="runFullMeeting()">📋 회의 진행 & 회의록 작성</button>
-    <div id="meetResult" style="margin-top:10px"></div>
-  </div></div>`;
-  return html;
-}
-
-async function runFullMeeting(){
-  const q=document.getElementById("meetInput")?.value||"다음 콘텐츠 초안 기획";
-  const box=document.getElementById("meetResult");if(!box)return;
-  const sysBase=`You are the meeting facilitator (Atlas, ADM-00) of the Histara Agency for ${myName()} — a lab scientist building a creator side-business.
-Content philosophy: "왜 사는가, 어떻게 함께 사는가" — universal human meaning, NOT immigration-specific.
-Attendees by topic: LUNA(brand), NOVA(content), Yuna(copy edit), Nina(SEO), MAX(revenue), Jung(publishing), Sora(podcast), Hana(community), Dr.Müller(science), Scout(papers).
-Be concise. Respond in natural Korean. Return ONLY JSON.`;
-  try{
-    // ── STEP 1: discussion + draft ──
-    liveLog(box,"① 회의 진행 — 논의 & 초안 작성 중...");
-    const raw1=await callClaude(sysBase,
-      `Team meeting on "${q}". Keep it short. JSON: {"title":"회의 제목","attendees":["참석자 3-5명"],"discussion":[{"speaker":"이름","point":"한 줄 발언"},{"speaker":"이름","point":"한 줄"},{"speaker":"이름","point":"한 줄"}],"draft":{"title":"콘텐츠 초안 제목","key_message":"핵심 메시지 1문장","outline":["개요1","개요2","개요3"]}}`);
-    const g1=keyGuard(raw1); if(g1){box.innerHTML=g1; return;}
-    const p1=pj(raw1);
-    if(!p1){ recordHealth("meeting",false); box.innerHTML=rawFailBox("회의(1단계)"); return; }
-
-    // ── STEP 2: conclusion + next meeting + minutes ──
-    liveLog(box,"② 결론 도출 & 다음 회의 안건 정리 중...");
-    const ctx=`Meeting title: ${p1.title||q}. Draft: ${(p1.draft&&p1.draft.title)||""} — ${(p1.draft&&p1.draft.key_message)||""}.`;
-    const raw2=await callClaude(sysBase,
-      `${ctx} Now conclude. Short. JSON: {"conclusion":"회의 결론 1-2문장","minutes_summary":"회의록 요약 2문장","next_meeting":{"title":"다음 회의 제목","agenda":["안건1","안건2"],"when":"예: 내일 저녁 / 다음 주"}}`);
-    const g2=keyGuard(raw2); if(g2){box.innerHTML=g2; return;}
-    const p2=pj(raw2)||{};
-    recordHealth("meeting",true);
-
-    // ── assemble ──
-    const p={...p1, conclusion:p2.conclusion, minutes_summary:p2.minutes_summary, next_meeting:p2.next_meeting};
-    let h=`<div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:4px">${esc(p.title||q)}</div>`;
-    h+=`<div style="font-size:11px;color:var(--sub);margin-bottom:10px">참석: ${(p.attendees||[]).join(" · ")}</div>`;
-    if((p.discussion||[]).length){
-      h+=`<div class="lbl" style="color:var(--violet)">💬 논의</div>`;
-      p.discussion.forEach(d=>{ h+=`<div class="row-item"><div class="dot" style="background:var(--violet)"></div><span><b>${esc(d.speaker)}:</b> ${esc(d.point)}</span></div>`; });
-    }
-    if(p.draft){
-      h+=`<div style="margin-top:11px;padding:11px;background:rgba(248,112,144,.07);border:1px solid rgba(248,112,144,.25);border-radius:9px">
-        <div style="font-size:11px;color:var(--rose);letter-spacing:1px;font-weight:700;margin-bottom:5px">⭐ 회의가 만든 콘텐츠 초안</div>
-        <div style="font-size:13px;font-weight:700;margin-bottom:4px">${esc(p.draft.title||"")}</div>
-        <div style="font-size:11px;color:var(--text);font-style:italic;margin-bottom:7px">"${esc(p.draft.key_message||"")}"</div>
-        ${(p.draft.outline||[]).map((o,i)=>`<div class="row-item"><span style="color:var(--rose);font-size:11px;min-width:14px">${i+1}.</span><span style="font-size:11px">${esc(o)}</span></div>`).join("")}
-      </div>`;
-    }
-    if(p.conclusion) h+=`<div style="margin-top:10px;padding:10px;background:rgba(47,232,160,.07);border-left:2px solid var(--mint);border-radius:8px"><div style="font-size:11px;color:var(--mint);margin-bottom:3px">✅ 결론</div><div style="font-size:12px;line-height:1.6">${esc(p.conclusion)}</div></div>`;
-    if(p.next_meeting){
-      h+=`<div style="margin-top:10px;padding:10px;background:rgba(245,200,66,.06);border-left:2px solid var(--gold);border-radius:8px">
-        <div style="font-size:11px;color:var(--gold);margin-bottom:3px">🕐 다음 회의 — ${esc(p.next_meeting.when||"예정")}</div>
-        <div style="font-size:12px;font-weight:700;margin-bottom:4px">${esc(p.next_meeting.title||"")}</div>
-        ${(p.next_meeting.agenda||[]).map(a=>`<div class="row-item"><div class="dot" style="background:var(--gold)"></div><span style="font-size:11px">${esc(a)}</span></div>`).join("")}
-      </div>`;
-    }
-    if(p.minutes_summary) h+=`<div style="margin-top:10px;font-size:11px;color:var(--sub);line-height:1.6;padding-top:8px;border-top:1px solid var(--border)"><b style="color:var(--text)">회의록 요약:</b> ${esc(p.minutes_summary)}</div>`;
-
-    const nowStr=new Date().toLocaleString('ko-KR',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
-    const results=[];
-    if(p.conclusion) results.push("결론: "+p.conclusion);
-    if(p.draft&&p.draft.title) results.push("초안 산출: "+p.draft.title);
-    (p.next_meeting&&p.next_meeting.title)&&results.push("다음 회의: "+p.next_meeting.title);
-    MEETINGS.unshift({title:p.title||q, team:(p.attendees||["Atlas"]).slice(0,6), time:nowStr, status:"완료", results:results.length?results:[p.minutes_summary||"회의 완료"]});
-    if(p.next_meeting&&p.next_meeting.title){
-      MEETINGS.unshift({title:p.next_meeting.title, team:(p.attendees||["Atlas"]).slice(0,4), time:(p.next_meeting.when||"예정"), status:"예정", results:(p.next_meeting.agenda||["안건 준비 중"])});
-    }
-    addReport({type:"meeting", agent:"Atlas · "+((p.attendees||[]).slice(0,2).join(", ")),
-      title:"📋 "+(p.title||q)+" ("+nowStr.split(" ")[0]+")", html:h, summary:p.minutes_summary||p.conclusion||""});
-
-    box.innerHTML=`<div class="meeting-card">${h}
-      <div style="margin-top:11px;padding:8px 10px;background:rgba(47,232,160,.08);border-radius:8px;font-size:11px;color:var(--mint);text-align:center">✓ 회의록이 보고함에 자동 저장됨 · 회의 목록에도 추가됨</div>
-      ${saveBar("회의록 다시 저장")}</div>`;
-    renderTabs();
-  }catch(err){ showErr("runFullMeeting: "+(err&&err.message?err.message:err)); box.innerHTML=`<div class="card" style="color:var(--danger);font-size:11px;padding:14px">회의 진행 중 오류: ${esc(String(err&&err.message?err.message:err))}</div>`; }
-}
-
-// ═══════════════════════════════════
-//  RECRUIT & REORG TAB
-// ═══════════════════════════════════
-function renderRecruit(){
-  const urgCol={high:"var(--danger)",medium:"var(--warn)",low:"var(--ok)"};
-  const urgLbl={high:"긴급",medium:"권장",low:"장기"};
-  const pending=RECRUIT_PROPOSALS.filter(r=>!recruitedIds.has(r.id)&&!dismissedRecruit.has(r.id));
-  const done=RECRUIT_PROPOSALS.filter(r=>recruitedIds.has(r.id)||dismissedRecruit.has(r.id));
-
-  let html=`<div style="padding:14px 14px 8px"><h2>충원 · 재편성</h2><div class="pg-sub">AI 팀 분석 제안 · 직접 요청 가능</div></div>
-  <div style="padding:0 14px">
-  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:14px">
-    ${[{n:AGENTS.length,l:"현재",c:"var(--gold)"},{n:pending.length,l:"제안",c:"var(--rose)"},
-       {n:recruitedIds.size,l:"충원됨",c:"var(--ok)"},{n:appliedReorg.size,l:"재편됨",c:"var(--sky)"}].map(s=>`
-    <div class="card" style="text-align:center;padding:10px">
-      <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:${s.c}">${s.n}</div>
-      <div style="font-size:11px;color:var(--sub)">${s.l}</div>
-    </div>`).join("")}
-  </div>
-
-  <!-- RECRUIT -->
-  <div class="lbl" style="color:var(--rose)">➕ 충원 제안</div>
-  ${pending.map(r=>`
-  <div class="recruit-card">
-    <div style="display:flex;gap:6px;margin-bottom:8px">
-      <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:${urgCol[r.urgency]}15;color:${urgCol[r.urgency]}">${urgLbl[r.urgency]}</span>
-      <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:${LAYER_META[r.layer].bg};color:${LAYER_META[r.layer].color}">${LAYER_META[r.layer].label}</span>
-    </div>
-    <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px">${r.role}</div>
-    <div style="font-size:11px;color:var(--sub);line-height:1.6;margin-bottom:8px">${r.reason}</div>
-    ${r.tasks.map(t=>`<div class="row-item"><div class="dot" style="background:${urgCol[r.urgency]}"></div><span>${t}</span></div>`).join("")}
-    <div style="display:flex;gap:7px;margin-top:11px">
-      <button class="btn-ok" onclick="doRecruit(${r.id})">✓ 충원 승인</button>
-      <button class="btn-dim" onclick="doDismiss(${r.id})">보류</button>
-    </div>
-  </div>`).join("")}
-  ${done.length?`<div class="lbl" style="margin-top:8px">처리 완료</div>
-  ${done.map(r=>`<div class="card" style="opacity:.6;padding:11px;display:flex;align-items:center;gap:8px">
-    <span style="font-size:11px">${recruitedIds.has(r.id)?"✅":"⏸"}</span>
-    <span style="font-size:12px;font-weight:600">${r.role}</span>
-    <span style="font-size:11px;color:var(--sub);margin-left:auto">${recruitedIds.has(r.id)?"충원됨":"보류"}</span>
-  </div>`).join("")}`:""}
-
-  <!-- REORG -->
-  <div class="lbl" style="color:var(--ok);margin-top:16px">🔄 재편성 제안</div>
-  ${REORG_SUGGESTIONS.map(s=>{
-    const applied=appliedReorg.has(s.id)||s.status==="적용완료";
-    const stCol={제안:"var(--warn)",검토중:"var(--sky)",적용완료:"var(--ok)"}[s.status]||"var(--sub)";
-    return `<div class="reorg-card" style="${applied?'opacity:.7':''}">
-      <div style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;display:inline-block;
-        background:${stCol}15;color:${stCol};margin-bottom:8px">${applied?"✓ 적용됨":s.status}</div>
-      <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:7px">${s.title}</div>
-      <div class="row-item"><div class="dot" style="background:var(--danger)"></div><div><div style="font-size:11px;color:var(--danger)">문제</div><div>${s.issue}</div></div></div>
-      <div class="row-item"><div class="dot" style="background:var(--ok)"></div><div><div style="font-size:11px;color:var(--ok)">제안</div><div>${s.suggestion}</div></div></div>
-      ${!applied?`<button class="btn-ok" style="margin-top:10px" onclick="applyReorg(${s.id})">✓ 적용</button>`:""}
-    </div>`;}).join("")}
-
-  <!-- AI REQUEST -->
-  <div style="margin-top:14px">
-    <div class="lbl" style="color:var(--sky)">🤖 직접 요청</div>
-    <input id="recruitInput" placeholder="어떤 역할이 필요한지 설명하세요..." style="margin-bottom:8px" onkeydown="if(event.key==='Enter')requestRecruit()">
-    <button class="btn-gold" onclick="requestRecruit()">AI 분석 요청</button>
-    <div id="recruitResult" style="margin-top:10px"></div>
-  </div>
-  </div>`;
-  return html;
-}
-
-function doRecruit(id){recruitedIds.add(id);renderAll();}
-function doDismiss(id){dismissedRecruit.add(id);renderAll();}
-function applyReorg(id){appliedReorg.add(id);const s=REORG_SUGGESTIONS.find(x=>x.id===id);if(s)s.status="적용완료";renderAll();}
-
-async function requestRecruit(){
-  const q=document.getElementById("recruitInput")?.value;if(!q)return;
-  const box=document.getElementById("recruitResult");if(!box)return;
-  box.innerHTML=`<div class="spinner"></div>`;
-  const raw=await callClaude(`You are Histara Agency HR advisor. Current team (v12, kept small on purpose — prefer merging over hiring): ${AGENTS.map(a=>a.name+' — '+a.role+' ['+a.layer+']').join('; ')}. Respond in Korean. Return ONLY JSON.`,
-    `Role request: "${q}". JSON: {"role_name":"role with emoji","layer":"command/hla/science/creative","urgency":"high/medium/low","reason":"why needed","tasks":["t1","t2","t3"],"overlap_check":"any overlap","recommendation":"hire/defer/merge"}`);
-  const _g=keyGuard(raw); if(_g){box.innerHTML=_g; return;}
-  const p=pj(raw);
-  if(p){
-    const recCol={hire:"var(--ok)",defer:"var(--warn)",merge:"var(--sky)"}[p.recommendation]||"var(--sub)";
-    const recLbl={hire:"채용 권장",defer:"보류 권장",merge:"통합 권장"}[p.recommendation]||p.recommendation;
-    box.innerHTML=`<div class="recruit-card">
-      <div style="display:flex;gap:6px;margin-bottom:9px">
-        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:${recCol}15;color:${recCol}">AI 분석 · ${recLbl}</span>
-      </div>
-      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:5px">${esc(p.role_name)}</div>
-      <div style="font-size:11px;color:var(--sub);line-height:1.6;margin-bottom:8px">${esc(p.reason)}</div>
-      ${(p.tasks||[]).map(t=>`<div class="row-item"><div class="dot" style="background:${recCol}"></div><span>${t}</span></div>`).join("")}
-      <div style="margin-top:8px;padding:8px;background:rgba(0,0,0,.2);border-radius:7px">
-        <div style="font-size:11px;color:var(--sub);margin-bottom:2px">중복 분석</div>
-        <div style="font-size:11px">${esc(p.overlap_check)}</div>
-      </div>
-    </div>`;
-  } else box.innerHTML=`<div style="color:var(--sub);font-size:12px;padding:12px">잠시 후 다시 시도하세요.</div>`;
 }
 
 // ═══════════════════════════════════
@@ -4632,7 +3906,7 @@ async function requestRecruit(){
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.71";
+const BUILD_VERSION = "v15.72";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
