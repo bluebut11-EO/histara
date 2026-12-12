@@ -2194,22 +2194,6 @@ function switchStudio(){
   if(t2){ t2.value=keep.v; if(keep.f) t2.focus(); } if(w2) w2.checked=keep.c;
 }
 function shortsItems(){ return STUDIO_ITEMS.filter(x=>x.type==="shorts"); }
-function mintRemote(){
-  return `<div class="card mint-remote">
-    <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <span style="font-size:15px;font-weight:800;color:var(--rose)">📲 Mint 리모컨</span>
-      <span style="font-size:11px;color:var(--muted)">요청만 보내요 · Mint가 켜져 있으면 5분 안에 받아요</span></div>
-    ${mintReqStatus()}
-    <div style="display:flex;gap:8px;margin-bottom:8px">
-      <input id="shortsTopic" placeholder="주제 (비우면 사연 엔진이 골라요)" style="flex:1;min-width:0;margin:0" onkeydown="if(event.key==='Enter')mintRequest('make')">
-      <label title="삶의 지혜 편 (씨앗 ${WISDOM_SEEDS.length}편 중 안 쓴 것부터)" style="display:flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);cursor:pointer;white-space:nowrap"><input type="checkbox" id="wisdomChk" style="width:18px;height:18px;margin:0"> 🌿 지혜</label>
-    </div>
-    <button class="btn-gold" style="background:var(--rose);width:100%;font-size:16px;padding:13px" onclick="mintRequest('make')">📲 Mint에서 지금 만들기</button>
-    <div class="mint-ctl">${[["status","🔄","상태"],["update","⬆️","업데이트"],["repic","🖼️","그림 다시"],["skip","⏸️","건너뛰기"]].map(b=>
-      `<button onclick="mintRequest('${b[0]}')"><span class="i">${b[1]}</span><span class="t">${b[2]}</span></button>`).join("")}</div>
-    <div style="font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.5">만들기는 평소 자동 제작과 똑같이 사연 → 영상 → YouTube·블로그·페이스북까지 · 이틀마다 자동 날짜는 그대로</div>
-  </div>`;
-}
 // v15.61 (운영자 11/23) Mint '살아 있음'(9분마다, Mint 6.99.7~)을 상태 카드 하나에 합침 — 30분 넘게 없으면 그 카드가 🔴 '응답 없음'
 function mintBeatMin(){                                        // → 마지막 '살아 있음' 뒤 몇 분 (받은 적 없으면 null)
   if(!MINT_REQ.beat) return null;
@@ -2254,8 +2238,8 @@ function renderMintHub(){
   const notes=noticeItems();
   markSeenLater("studio", notes.filter(x=>!x.read).map(x=>x.id));
   if(syncConfigured() && Date.now()-MINT_REQ.at>60000) setTimeout(()=>mintReqRefresh(false),50);
-  return `${mintStatusCard()}${noticeSummary(notes)}${notes.map(noticeCard).join("")}${mintRemote()}
-    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+modelBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
+  return `${mintStatusCard()}${noticeSummary(notes)}${notes.map(noticeCard).join("")}
+    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
       return b||`<div class="card" style="padding:12px 13px;margin-bottom:12px;font-size:14px;color:var(--sub);line-height:1.6">${syncConfigured()?"Mint가 아직 성과 숫자를 올리지 않았어요 — 6시간마다 올라와요":"동기화하면 성과판이 보여요 (설정 → 동기화)"}</div>`; })()}${noticeArchive()}`;
 }
 function renderStudioBody(){
@@ -2392,9 +2376,15 @@ function _todoList(t){ if(!t||!t.length) return "";
 function mintStatus(){ return STUDIO_ITEMS.find(x=>x&&x.type==="status"); }
 function _mdh(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return ""; return `${d.getMonth()+1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]}) ${d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}`; }
 function _md(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return ""; return `${d.getMonth()+1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`; }
+// v15.73 Mint 상태 + 리모컨 한 칸 (운영자 12/12 '합칠 것은 합치고, 그림 다시와 업데이트는 없애도 · 주제 칸·지혜 체크·지금 만들기도 지워도 — 여기서 얘기하니까')
+function mintCtl(){
+  if(!syncConfigured()) return "";
+  return `<div style="margin-top:9px">${mintReqStatus()}<div class="mint-ctl" style="grid-template-columns:1fr 1fr;margin-top:6px">${[["status","🔄","상태 확인"],["skip","⏸️","다음 편 건너뛰기"]].map(b=>
+      `<button onclick="mintRequest('${b[0]}')" style="min-height:54px"><span class="i" style="font-size:20px">${b[1]}</span><span class="t">${b[2]}</span></button>`).join("")}</div></div>`;
+}
 function mintStatusCard(){
   const m=mintStatus()||{}; const bm=mintBeatMin();
-  if(!m.checked_at && bm===null) return "";
+  if(!m.checked_at && bm===null) return syncConfigured()?`<div class="card" style="padding:10px 13px;margin-bottom:12px"><div style="font-size:14px;font-weight:800">🖥️ Mint 상태</div>${mintCtl()}</div>`:"";
   const now=Date.now(), chk=new Date(m.checked_at).getTime();
   const hrs=isNaN(chk)?999:(now-chk)/3600000;
   const down=bm!==null && bm>=30 && !mintBusy();              // v15.61 9분마다 오는 '살아 있음'이 30분 넘게 없음
@@ -2423,45 +2413,19 @@ function mintStatusCard(){
         <div style="font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55">${m.checked_at?'마지막 확인 '+_mdh(m.checked_at):''}${alive}${next?' · '+next:''}${login}${m.pending?' · <span style="color:var(--gold)">못 올린 영상 1편 대기</span>':''}${m.book?' · 📚 '+esc(m.book):''}${(()=>{ const b=m.blog_stats; if(!b) return ''; const n=(b.posts||[]).filter(r=>r.status==="예약"&&r.at&&new Date(r.at)>Date.now()).sort((x,y)=>x.at>y.at?1:-1)[0]; return n?` · 📝 다음 글 <b>${_mdh(n.at)}</b>`:''; })()}</div>
         ${m.result?`<div style="font-size:12px;color:${fail?'var(--gold)':'var(--muted)'};margin-top:2px;line-height:1.45">${fail?'⚠️ ':'· '}${esc(m.result)}</div>`:""}
       </div>
-    </div>${todo}</div>`;
+    </div>${todo}${mintCtl()}</div>`;
 }
 // v15.56 📜 HaJunNa 프로토콜 (운영자 11/18) — Mint 장부(auto/protocol.py)를 그대로 보여 줌. 현행 규칙 + 접힌 '바뀐 기록'. 손으로 고치는 곳 아님.
-// v15.68 📐 본보기 카드 (공방 제안 ② · 운영자 12/2) — 비슷한 채널에서 잘된 쇼츠의 '틀'만. 고른 틀 하나가 다음 한 편 사연 지시에 (Mint 6.99.67~)
-function modelBoard(){
-  const m=mintStatus(); const M=m&&m.outside&&m.outside.models; if(!M||!(M.cards||[]).length) return "";
-  const pick=m.model_pick||null;
-  const sc=v=>typeof v==="number"?`<b style="color:${v>=72?'var(--mint)':v>=55?'var(--gold)':'var(--rose)'}">${v}</b>`:"–";
-  const row=c=>`<div style="border:1px solid var(--border);border-radius:10px;padding:10px 11px;margin-top:8px;background:var(--deep)">
-      <div style="font-size:14px;font-weight:800">본보기 ${c.n} <span style="font-size:12px;color:var(--sub);font-weight:600">· 평소의 ${esc(String(c.x||"?"))}배${c.dur?` · ${Math.round(c.dur)}초`:""}</span></div>
-      <div style="font-size:13px;line-height:1.7;margin-top:4px">
-        ${c.first_form?`<div>① 첫 줄: <b>${esc(c.first_form)}</b>${c.first_len?` · ${c.first_len}자`:""} · 훅 점수 ${sc(c.first_score)}</div>`:""}
-        ${c.first_screen?`<div>② 첫 3초 그림: ${esc(c.first_screen)}</div>`:""}
-        ${c.pace?`<div>③ 장면 속도: ${esc(c.pace)}</div>`:""}
-        ${c.last_form?`<div>④ 마지막 줄: <b>${esc(c.last_form)}</b></div>`:""}
-      </div>
-      <button class="btn-gold" style="margin-top:8px;font-size:13px;padding:8px 12px" onclick="mintModelPick(${Number(c.n)||0})">📐 이 틀로 다음 편</button></div>`;
-  return `<div class="card" style="padding:12px 13px;margin-bottom:12px">
-    <div style="font-size:15px;font-weight:800">📐 본보기 틀 <span style="font-size:12px;color:var(--sub);font-weight:600">${esc(String((m.outside.at||"").slice(5,10)).replace("-","/"))} 조사 · 내용은 빼고 틀만</span></div>
-    <div style="font-size:13px;color:var(--sub);margin-top:4px;line-height:1.6">우리 최근 첫 줄 훅 점수 평균 ${sc(M.ours)}${M.ours_n?` (${M.ours_n}편)`:""} · 고른 틀은 다음 한 편에만 들어가고 성과판 '바꾼 것'에 적혀요${pick?`<br>지금 고른 것: 본보기 ${esc(String(pick.n))} ${pick.used_for?`→ #${esc(String(pick.used_for))}에 씀`:"(다음 편 대기)"}`:""}</div>
-    ${(M.cards||[]).map(row).join("")}</div>`;
-}
-async function mintModelPick(n){
-  if(!syncConfigured()){ showErr("클라우드 동기화를 먼저 설정해 주세요 (설정 → 동기화)"); return; }
-  if(!n||!confirm(`본보기 ${n}번의 틀(첫 줄 형식·첫 3초 그림·장면 속도·마지막 줄)을 다음 한 편 사연 지시에 넣을까요?\n(사연·문장은 가져오지 않아요)`)) return;
-  try{
-    const list=await _mintReqGet();
-    if(list.some(x=>x.kind==="model" && ["new","wait","got"].includes(x.state))){ showErr("이미 보낸 본보기 요청이 아직 진행 중이에요"); return; }
-    list.push({id:Date.now(), kind:"model", at:new Date().toISOString(), state:"new", no:String(n), from:(navigator.userAgent||"").includes("Mobile")?"폰":"컴퓨터"});
-    await _mintReqPut(list); MINT_REQ.list=list; MINT_REQ.err=""; MINT_REQ.at=Date.now();
-  }catch(e){ MINT_REQ.err=String(e.message||e); }
-  switchStudio();
-}
 function protocolCard(){
   const m=mintStatus(); const P=m&&m.protocol; if(!P||!Array.isArray(P.areas)) return "";
   const li=(t,sub)=>`<li style="margin:0 0 10px;line-height:1.6"><div style="font-size:15px;color:var(--text)">${esc(t)}</div>${sub?`<div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(sub)}</div>`:""}</li>`;
   const wait=(P.wait||[]).length?`<div style="margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:rgba(232,193,92,.08);border:1px solid rgba(232,193,92,.35)">
       <div style="font-size:14px;font-weight:800;color:var(--gold);margin-bottom:6px">⏳ 결정 대기·실험</div>
       <ul style="margin:0;padding-left:18px">${P.wait.map(w=>li(w.rule,[w.status,w.since+"~",w.why].filter(Boolean).join(" · "))).join("")}</ul></div>`:"";
+  const dl=Array.isArray(P.directives)?P.directives:[];      // v15.73 운영자 지시 D-01~ (Mint 감독 장부와 같은 내용 · Mint 7.20)
+  const dir=dl.length?`<details style="margin-top:8px;border:1px solid rgba(232,193,92,.35);border-radius:10px;padding:8px 12px;background:var(--deep)">
+      <summary style="font-size:16px;font-weight:800;cursor:pointer;color:var(--gold)">🧭 운영자 지시 <span style="font-size:12px;color:var(--muted);font-weight:600">· ${dl.length} · 매 편 감독이 점검</span></summary>
+      <ul style="margin:10px 0 0;padding-left:18px">${dl.map(d=>li(d.id+" "+d.said,d.date)).join("")}</ul></details>`:"";
   const areas=P.areas.map(a=>`<details style="margin-top:8px;border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--deep)">
       <summary style="font-size:16px;font-weight:800;cursor:pointer;color:var(--text)">${esc(a.area)} <span style="font-size:12px;color:var(--muted);font-weight:600">· 현행 ${a.current.length}${a.old.length?" · 바뀐 기록 "+a.old.length:""}</span></summary>
       <ul style="margin:10px 0 0;padding-left:18px">${a.current.map(e=>li(e.rule,[e.since,e.how,e.why?"왜: "+e.why:""].filter(Boolean).join(" · "))).join("")}</ul>
@@ -2472,10 +2436,10 @@ function protocolCard(){
     <summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px">
       <span style="font-size:26px">📜</span>
       <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:800;color:var(--mint)">HaJunNa 프로토콜</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:2px">현행 ${P.n_current} · 바뀐 기록 ${P.n_old}${(P.wait||[]).length?" · 결정 대기 "+P.wait.length:""} · Mint v${esc(P.ver||m.ver||"")} 장부 · 눌러서 보기</div></div>
+        <div style="font-size:12px;color:var(--sub);margin-top:2px">현행 ${P.n_current}${dl.length?" · 운영자 지시 "+dl.length:""} · 바뀐 기록 ${P.n_old}${(P.wait||[]).length?" · 실험·대기 "+P.wait.length:""} · Mint v${esc(P.ver||m.ver||"")} 장부 · 눌러서 보기</div></div>
     </summary>
     <div style="font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5">지금 적용되는 규칙만 굵게 · 바뀐 기록은 순서와 이유를 남기려고 둠 (Mint가 업데이트될 때 자동으로 바뀜)</div>
-    ${wait}${areas}</details>`;
+    ${wait}${dir}${areas}</details>`;
 }
 function noticeItems(){ return STUDIO_ITEMS.filter(x=>x&&x.type==="notice"&&!x.done); }
 // v15.45 알림 정리 (운영자 11/14 "너무 복잡 — 큰 글씨·큰 아이콘으로 한눈에, 확인하면 정리") — 한 줄 요점 · 자세히는 눌러서 · ✅ 확인하면 아래 '확인한 알림'으로 접힘
@@ -3906,7 +3870,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.72";
+const BUILD_VERSION = "v15.73";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
