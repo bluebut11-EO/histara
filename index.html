@@ -2242,26 +2242,35 @@ function renderMintHub(){
     <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
       return b||`<div class="card" style="padding:12px 13px;margin-bottom:12px;font-size:14px;color:var(--sub);line-height:1.6">${syncConfigured()?"Mint가 아직 성과 숫자를 올리지 않았어요 — 6시간마다 올라와요":"동기화하면 성과판이 보여요 (설정 → 동기화)"}</div>`; })()}${noticeArchive()}`;
 }
-function renderStudioBody(){
-  const all=shortsItems();
-  const st=r=>r.up?"up":((r.got||r.yt)?"got":"new");
-  const cnt={all:all.length,new:all.filter(r=>st(r)==="new").length,got:all.filter(r=>st(r)==="got").length,up:all.filter(r=>st(r)==="up").length};
-  const f=STATE.shortsFilter||"all";
-  const list=all.filter(r=>f==="all"||st(r)===f);
-  const old=STUDIO_ITEMS.filter(x=>x&&x.type!=="notice"&&x.type!=="status").length-all.length;
-  const nN=noticeItems().length;
-  markSeenLater("studio", list.filter(x=>!x.read).map(x=>x.id));
+function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 '상태 칸만 보게 단순화' — 대본은 메일로 봄). 카드가 없는 편도 채널 숫자에서 채움
+  const cards=shortsItems(), byYt={}, nN=noticeItems().length;
+  cards.forEach(r=>{ if(r.yt&&r.yt.id) byYt[r.yt.id]=r; });
+  const st0=mintStatus(), cs=(st0&&st0.channel_stats)||[], csBy={};
+  cs.forEach(x=>{ if(x&&x.id) csBy[x.id]=x; });
+  const rows=cards.map(r=>{ const p=r.pkg||{}, s=r.yt&&r.yt.id?csBy[r.yt.id]:null;
+      return {no:p.no||"", d:p.dstr||"", t:(p.publish&&p.publish.title)||(r.polish&&r.polish.title)||p.title||r.title||"", r, s, url:r.yt&&r.yt.id?`https://youtu.be/${r.yt.id}`:""}; })
+    .concat(cs.filter(x=>x&&x.id&&!byYt[x.id]).map(x=>({no:x.no||"", d:(x.pub||"").slice(0,10), t:x.title||"", r:null, s:x, url:`https://youtu.be/${x.id}`})));
+  rows.sort((x,y)=>(Number(y.no)||0)-(Number(x.no)||0) || String(y.d).localeCompare(String(x.d)));
+  const lab=o=>{ const r=o.r||{}, s=o.s;
+    if(r.auto&&r.auto.ok===false) return ["⚠️ 제작 실패","var(--danger)"];
+    if(s&&s.privacy==="public") return ["✅ 공개","var(--mint)"];
+    const pa=_pubAt(r); if(pa) return [`⏰ 공개 예약 · ${_pubTxt(pa)}`,"var(--gold)"];
+    if(r.up) return ["✅ 올림","var(--mint)"];
+    if(r.yt||s) return ["👀 비공개","var(--gold)"];
+    return [r.got?"⬆️ 올릴 차례":"🎬 준비 중","var(--rose)"]; };
+  const f=n=>typeof n==="number"?n.toLocaleString("ko-KR"):"";
+  markSeenLater("studio", cards.filter(x=>!x.read).map(x=>x.id));
   return `<div class="card" onclick="go('home')" style="padding:10px 13px;margin-bottom:12px;display:flex;align-items:center;gap:10px;cursor:pointer">
-    <span style="font-size:22px">🏠</span><div style="flex:1;min-width:0;font-size:13px;color:var(--sub);line-height:1.5">Mint 상태·알림${nN?` <b style="color:var(--gold)">${nN}개</b>`:""}·리모컨·성과·프로토콜은 <b style="color:var(--text)">홈 첫 화면</b>에 있어요</div>
+    <span style="font-size:22px">🏠</span><div style="flex:1;min-width:0;font-size:13px;color:var(--sub);line-height:1.5">Mint 상태·알림${nN?` <b style="color:var(--gold)">${nN}개</b>`:""}은 홈에서</div>
     <span style="color:var(--muted)">›</span></div>
-  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px">
-    <span style="font-size:11px;font-weight:800;color:var(--text);margin-right:4px">🎞️ 만든 쇼츠</span>
-    ${[["all","전체"],["new","만들 차례"],["got","올릴 차례"],["up","올림"]].map(([k,l])=>`<span class="pill ${f===k?'pill-on':''}" onclick="STATE.shortsFilter='${k}';switchStudio()">${l} ${cnt[k]}</span>`).join("")}
-  </div>
-  ${list.length?list.map(shortsCard).join(""):`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">${all.length?'이 조건의 쇼츠가 없어요.':'아직 만든 쇼츠가 없어요. 홈의 📲 Mint에서 지금 만들기를 눌러 보세요.'}</div>`}
-  <div id="shortsResult" style="margin-top:10px"></div>
-  <div style="font-size:11px;color:var(--muted);line-height:1.7;margin-top:10px">만들 차례 = Mint 파일을 아직 안 받음 · 올릴 차례 = Mint 파일 받음 또는 🤖 Mint가 비공개로 올려 둠 · 올림 = 유튜브에 공개함</div>
-  ${old>0?`<div style="text-align:center;margin-top:10px"><button class="pill" style="font-size:11px" onclick="if(confirm('예전 아이디어·초안·전자책·채널 분석 ${old}개를 지울까요? (만든 쇼츠는 그대로)')){forgetStudio(STUDIO_ITEMS.filter(x=>x&&!(x.type==='shorts'||x.type==='notice'||x.type==='status')).map(x=>x.id));switchStudio();}">🧹 예전 아이디어·초안·분석 ${old}개 지우기</button></div>`:""}`;
+  <div style="font-size:11px;font-weight:800;margin-bottom:6px">🎞️ 쇼츠 상태 <span style="font-weight:400;color:var(--sub)">${rows.length}편 · 대본·그림은 메일로</span></div>
+  ${rows.length?`<div class="card" style="padding:4px 10px">${rows.map(o=>{ const L=lab(o), v=o.s&&o.s.views;
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
+      <b style="min-width:34px;color:${L[1]}">#${esc(String(o.no||"·"))}</b>
+      <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
+        <div style="font-size:11px;color:${L[1]}">${L[0]}${v!=null?` <span style="color:var(--sub)">· 👁 ${f(v)}</span>`:""}</div></div>
+    </div>`; }).join("")}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
+  <div id="shortsResult" style="margin-top:10px"></div>`;
 }
 // 📊 채널 성과 판 (v14.1) — Mint가 하루 한 번 채널의 최근 60일 영상 숫자를 상태 줄에 실어 보냄. 10/30 회의 자료
 function _perfRows(){
@@ -3870,7 +3879,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.73";
+const BUILD_VERSION = "v15.74";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
