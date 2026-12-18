@@ -2250,7 +2250,7 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
   const rows=cards.map(r=>{ const p=r.pkg||{}, s=r.yt&&r.yt.id?csBy[r.yt.id]:null;
       return {no:p.no||"", d:p.dstr||"", t:(p.publish&&p.publish.title)||(r.polish&&r.polish.title)||p.title||r.title||"", r, s, url:r.yt&&r.yt.id?`https://youtu.be/${r.yt.id}`:""}; })
     .concat(cs.filter(x=>x&&x.id&&!byYt[x.id]).map(x=>({no:x.no||"", d:(x.pub||"").slice(0,10), t:x.title||"", r:null, s:x, url:`https://youtu.be/${x.id}`})));
-  rows.sort((x,y)=>(Number(y.no)||0)-(Number(x.no)||0) || String(y.d).localeCompare(String(x.d)));
+  rows.sort((x,y)=>(x.no&&y.no)?(Number(y.no)-Number(x.no)):(String(y.d).localeCompare(String(x.d)) || (Number(y.no)||0)-(Number(x.no)||0)));   // 번호가 아직 없는 편(카드 없음)은 날짜로 제자리에
   const lab=o=>{ const r=o.r||{}, s=o.s;
     if(r.auto&&r.auto.ok===false) return ["⚠️ 제작 실패","var(--danger)"];
     if(s&&s.privacy==="public") return ["✅ 공개","var(--mint)"];
@@ -2266,7 +2266,7 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
   <div style="font-size:11px;font-weight:800;margin-bottom:6px">🎞️ 쇼츠 상태 <span style="font-weight:400;color:var(--sub)">${rows.length}편 · 대본·그림은 메일로</span></div>
   ${rows.length?`<div class="card" style="padding:4px 10px">${rows.map(o=>{ const L=lab(o), v=o.s&&o.s.views;
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
-      <b style="min-width:34px;color:${L[1]}">#${esc(String(o.no||"·"))}</b>
+      <b style="min-width:34px;color:${L[1]}">${o.no?"#"+esc(String(o.no)):"·"}</b>
       <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
         <div style="font-size:11px;color:${L[1]}">${L[0]}${v!=null?` <span style="color:var(--sub)">· 👁 ${f(v)}</span>`:""}</div></div>
     </div>`; }).join("")}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
@@ -3879,7 +3879,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.74";
+const BUILD_VERSION = "v15.74.1";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
