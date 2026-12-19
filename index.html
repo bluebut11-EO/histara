@@ -2270,7 +2270,25 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
       <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
         <div style="font-size:11px;color:${L[1]}">${L[0]}${v!=null?` <span style="color:var(--sub)">· 👁 ${f(v)}</span>`:""}</div></div>
     </div>`; }).join("")}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
+  ${chBlocks()}
   <div id="shortsResult" style="margin-top:10px"></div>`;
+}
+// v15.75 새 채널 (Mint 7.33 상태 줄 channels) — 채널마다 최근 편 한 줄씩: 번호 · 제목 · 공개(예약) · 📘📸 · 조회
+function chBlocks(){
+  const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
+  const f=n=>typeof n==="number"?n.toLocaleString("ko-KR"):"";
+  const lab=r=>{ if(r.privacy==="public") return ["✅ 공개","var(--mint)"];
+    const t=r.publish_at?new Date(r.publish_at):null;
+    if(t&&!isNaN(t)) return [`⏰ ${t.getMonth()+1}/${t.getDate()} ${t.toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})} 공개`,"var(--gold)"];
+    if(r.id) return ["👀 비공개","var(--gold)"];
+    return ["⚠️ 안 올림","var(--rose)"]; };
+  return chs.map(c=>`<div style="font-size:11px;font-weight:800;margin:14px 0 6px">${c.lang==="en"?"🅰":"📺"} ${esc(c.name||c.ch)} <span style="font-weight:400;color:var(--sub)">${(c.rows||[]).length}편${c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</span></div>
+    <div class="card" style="padding:4px 10px">${(c.rows||[]).map(r=>{ const L=lab(r);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
+        <b style="min-width:34px;color:${L[1]}">#${esc(String(r.no).padStart(3,"0"))}</b>
+        <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.id?`<a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(r.title||"")}</a>`:esc(r.title||"")}</div>
+          <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}${typeof r.views==="number"?` · 👁 ${f(r.views)}`:""}</span>${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
+      </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}</div>`).join("");
 }
 // 📊 채널 성과 판 (v14.1) — Mint가 하루 한 번 채널의 최근 60일 영상 숫자를 상태 줄에 실어 보냄. 10/30 회의 자료
 function _perfRows(){
@@ -3879,7 +3897,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.74.1";
+const BUILD_VERSION = "v15.75";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
