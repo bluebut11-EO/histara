@@ -2239,7 +2239,7 @@ function renderMintHub(){
   markSeenLater("studio", notes.filter(x=>!x.read).map(x=>x.id));
   if(syncConfigured() && Date.now()-MINT_REQ.at>60000) setTimeout(()=>mintReqRefresh(false),50);
   return `${mintStatusCard()}${noticeSummary(notes)}${notes.map(noticeCard).join("")}
-    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+blogBoard()+protocolCard();   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
+    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+protocolCard();   // v15.77 블로그 성과 뺌 (운영자 12/18)   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
       return b||`<div class="card" style="padding:12px 13px;margin-bottom:12px;font-size:14px;color:var(--sub);line-height:1.6">${syncConfigured()?"Mint가 아직 성과 숫자를 올리지 않았어요 — 6시간마다 올라와요":"동기화하면 성과판이 보여요 (설정 → 동기화)"}</div>`; })()}${noticeArchive()}`;
 }
 function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 '상태 칸만 보게 단순화' — 대본은 메일로 봄). 카드가 없는 편도 채널 숫자에서 채움
@@ -2268,11 +2268,20 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
       <b style="min-width:34px;color:${L[1]}">${o.no?"#"+esc(String(o.no)):"·"}</b>
       <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
-        <div style="font-size:11px;color:${L[1]}">${L[0]}${v!=null?` <span style="color:var(--sub)">· 👁 ${f(v)}</span>`:""}</div></div>
+        <div style="font-size:11px;color:${L[1]}">${L[0]}${mline(o.s)}</div></div>
     </div>`; }).join("")}${moreBtn("hajuna",rows.length)}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
   ${chBlocks()}
   <div id="shortsResult" style="margin-top:10px"></div>`;
 }
+// v15.77 영상별 숫자 한 줄 (채널 성과 표에서 옮김): 👁 조회 · 시청 % · 👍율 · 💬 · 구독+ · 훅
+function mline(x){ if(!x) return ""; const f=n=>Math.round(n).toLocaleString("ko-KR"), a=[];
+  if(typeof x.views==="number") a.push(`👁 ${f(x.views)}`);
+  if(typeof x.avp==="number") a.push(`시청 ${x.avp.toFixed(x.avp<10?1:0)}%`);
+  if(x.views&&typeof x.likes==="number") a.push(`👍 ${(x.likes/x.views*100).toFixed(1)}%`);
+  if(typeof x.comments==="number"&&x.comments) a.push(`💬 ${f(x.comments)}`);
+  if(typeof x.subs==="number"&&x.subs) a.push(`구독+ ${f(x.subs)}`);
+  if(x.ret&&typeof x.ret.hook==="number") a.push(`훅 ${Math.round(x.ret.hook*100)}%`);
+  return a.length?` <span style="color:var(--sub)">· ${a.join(" · ")}</span>`:""; }
 // v15.76 목록은 최근 3편만 · 나머지는 버튼으로 펼침 (운영자 12/18)
 function moreBtn(key,n){ const open=(STATE.listOpen||{})[key];
   return n>3?`<div onclick="STATE.listOpen=Object.assign({},STATE.listOpen,{'${key}':!${open?1:0}});switchStudio()" style="text-align:center;padding:8px 0 6px;border-top:1px solid var(--border);font-size:11px;color:var(--sub);cursor:pointer">${open?"▲ 접기":`▼ ${n-3}편 더 보기`}</div>`:""; }
@@ -2291,7 +2300,7 @@ function chBlocks(){
       return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
         <b style="min-width:34px;color:${L[1]}">#${esc(String(r.no).padStart(3,"0"))}</b>
         <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.id?`<a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(r.title||"")}</a>`:esc(r.title||"")}</div>
-          <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}${typeof r.views==="number"?` · 👁 ${f(r.views)}`:""}</span>${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
+          <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}</span>${mline(r)}${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
       </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}${moreBtn("ch_"+c.ch,(c.rows||[]).length)}</div>`).join("");
 }
 // 📊 채널 성과 판 (v14.1) — Mint가 하루 한 번 채널의 최근 60일 영상 숫자를 상태 줄에 실어 보냄. 10/30 회의 자료
@@ -2307,29 +2316,24 @@ function _spark(h){ h=(h||[]).filter(v=>typeof v==="number"); if(h.length<2) ret
   const pts=h.map((v,i)=>`${(i/(h.length-1)*W).toFixed(1)},${(H-2-(v-mn)/sp*(H-4)).toFixed(1)}`).join(" ");
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="조회 추이" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="var(--mint)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
 function _avg(a){ a=a.filter(v=>typeof v==="number"); return a.length?a.reduce((t,v)=>t+v,0)/a.length:null; }
-function perfBoard(){
-  const {st,rows}=_perfRows(); if(!rows.length) return "";
-  const pub=rows.filter(r=>r.privacy==="public"); const open=!!STATE.perfOpen;
+function perfBoard(){   // v15.77 채널마다 종합 숫자만 (운영자 12/18 '영상별 표는 콘텐츠 스튜디오로 · 채널 성과는 종합 표만 · 블로그 제외')
+  const {st,rows}=_perfRows();
   const f=n=>typeof n==="number"?Math.round(n).toLocaleString("ko-KR"):"–", pc=n=>typeof n==="number"?`${n.toFixed(n<10?1:0)}%`:"–";
-  const total=pub.reduce((t,r)=>t+(r.views||0),0);
-  const groups=["부모","지혜","실험 A","실험 B","실험 C"].map(t=>({t,r:pub.filter(x=>x.topic===t)})).filter(g=>g.r.length);
-  const day=st&&st.stats_at?(()=>{ const d=new Date(st.stats_at); return isNaN(d)?st.stats_at.slice(5,10).replace("-","/"):`${d.getMonth()+1}/${d.getDate()} ${d.toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}`; })():(st&&st.stats_day?st.stats_day.slice(5).replace("-","/"):"");
   const chip=(l,v)=>`<div style="background:var(--deep);border:1px solid var(--border);border-radius:9px;padding:6px 9px;min-width:72px"><div style="font-size:11px;color:var(--sub)">${l}</div><div style="font-size:13px;font-weight:800;font-variant-numeric:tabular-nums">${v}</div></div>`;
-  return `<div class="card" style="padding:11px 12px;margin-bottom:12px">
-    <div onclick="STATE.perfOpen=!STATE.perfOpen;switchStudio()" style="display:flex;align-items:center;gap:6px;cursor:pointer">
-      <span style="font-size:12px;font-weight:800">📊 채널 성과</span>
-      <span style="font-size:11px;color:var(--sub)">최근 60일 · 공개 ${pub.length}편${day?` · ${day} 기준`:""}</span>
-      <span style="margin-left:auto;color:var(--muted);font-size:11px">${open?'▲':'▼'}</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      ${chip("총 조회",f(total))}${chip("편당 평균",f(_avg(pub.map(r=>r.views))))}${chip("평균 시청",pc(_avg(pub.map(r=>r.avp))))}${chip("좋아요율",pc(_avg(pub.map(r=>r.lr))))}${chip("댓글",f(pub.reduce((t,r)=>t+(r.comments||0),0)))}${pub.some(r=>typeof r.subs==="number")?chip("구독+",f(pub.reduce((t,r)=>t+(r.subs||0),0))):""}
-    </div>
-    ${open?`${groups.length>1?`<div style="font-size:11px;color:var(--sub);margin-top:9px;line-height:1.6">${groups.map(g=>`<b style="color:var(--text)">${g.t}</b> ${g.r.length}편 · 평균 👁 ${f(_avg(g.r.map(r=>r.views)))} · 시청 ${pc(_avg(g.r.map(r=>r.avp)))}`).join("<br>")}</div>`:""}
-    <div style="overflow-x:auto;margin-top:9px"><table style="width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums">
-      <tr style="color:var(--sub);text-align:left"><th style="padding:4px 3px;font-weight:600">날짜</th><th style="padding:4px 3px;font-weight:600">제목</th><th style="padding:4px 3px;font-weight:600;text-align:right">👁</th><th style="padding:4px 3px;font-weight:600;text-align:right">시청</th><th style="padding:4px 3px;font-weight:600;text-align:right">👍율</th><th style="padding:4px 3px;font-weight:600;text-align:right">💬</th><th style="padding:4px 3px;font-weight:600;text-align:right" title="이 영상에서 생긴 구독">구독+</th><th style="padding:4px 3px;font-weight:600;text-align:right" title="첫 3초 뒤 남은 비율">훅</th><th style="padding:4px 3px;font-weight:600">추이</th></tr>
-      ${rows.map(r=>`<tr style="border-top:1px solid var(--border)${r.privacy!=="public"?";opacity:.55":""}"><td style="padding:5px 3px;white-space:nowrap">${esc((r.pub||"").slice(5).replace("-","/"))}</td><td style="padding:5px 3px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.no?`#${esc(String(r.no))} `:""}${esc(r.title)}${r.topic==="지혜"?' <span style="color:var(--gold)">·지혜</span>':""}</td><td style="padding:5px 3px;text-align:right">${f(r.views)}</td><td style="padding:5px 3px;text-align:right">${pc(r.avp)}</td><td style="padding:5px 3px;text-align:right">${pc(r.lr)}</td><td style="padding:5px 3px;text-align:right" title="본인 외 ${typeof r.oc==="number"?r.oc:"–"}">${f(r.comments)}</td><td style="padding:5px 3px;text-align:right">${f(r.subs)}</td><td style="padding:5px 3px;text-align:right" title="${r.ret?`가장 큰 이탈 ${r.ret.drop_s}초`:""}">${r.ret?Math.round(r.ret.hook*100)+"%":"–"}</td><td style="padding:5px 3px">${_spark(r.h)}</td></tr>`).join("")}
-    </table></div>
-    <div style="display:flex;gap:6px;align-items:center;margin-top:9px"><button class="pill" style="font-size:11px" onclick="perfCopy(this)">📋 회의용 표 복사</button><span style="font-size:11px;color:var(--muted)">흐린 줄 = 아직 비공개 · 시청 %는 공개 1~2일 뒤부터</span></div>`:""}
-  </div>`;
+  const day=st&&st.stats_at?(()=>{ const d=new Date(st.stats_at); return isNaN(d)?"":`${d.getMonth()+1}/${d.getDate()} ${d.toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})}`; })():"";
+  const box=(name,sub,chips,extra)=>`<div class="card" style="padding:11px 12px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:800">📊 ${name}</span><span style="font-size:11px;color:var(--sub)">${sub}</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${chips}</div>${extra||""}</div>`;
+  let out="";
+  if(rows.length){ const pub=rows.filter(r=>r.privacy==="public");
+    out+=box("하준나",`최근 60일 · 공개 ${pub.length}편${day?` · ${day} 기준`:""}`,
+      chip("총 조회",f(pub.reduce((t,r)=>t+(r.views||0),0)))+chip("편당 평균",f(_avg(pub.map(r=>r.views))))+chip("평균 시청",pc(_avg(pub.map(r=>r.avp))))+chip("좋아요율",pc(_avg(pub.map(r=>r.lr))))+chip("댓글",f(pub.reduce((t,r)=>t+(r.comments||0),0)))+(pub.some(r=>typeof r.subs==="number")?chip("구독+",f(pub.reduce((t,r)=>t+(r.subs||0),0))):"")+(pub.some(r=>r.ret)?chip("평균 훅",pc(_avg(pub.filter(r=>r.ret).map(r=>r.ret.hook*100)))):""),
+      `<div style="display:flex;gap:6px;align-items:center;margin-top:9px"><button class="pill" style="font-size:11px" onclick="perfCopy(this)">📋 회의용 표 복사</button><span style="font-size:11px;color:var(--muted)">영상별 숫자는 콘텐츠 스튜디오에서</span></div>`); }
+  ((st&&st.channels)||[]).forEach(c=>{ const R=c.rows||[], pub=R.filter(r=>r.privacy==="public");
+    const lr=pub.filter(r=>r.views&&typeof r.likes==="number").map(r=>r.likes/r.views*100);
+    out+=box(esc(c.name||c.ch),`공개 ${pub.length}편 · 올림 ${R.filter(r=>r.id).length}편`,
+      chip("총 조회",f(pub.reduce((t,r)=>t+(r.views||0),0)))+chip("편당 평균",f(_avg(pub.map(r=>r.views))))+(lr.length?chip("좋아요율",pc(_avg(lr))):"")+chip("댓글",f(pub.reduce((t,r)=>t+(r.comments||0),0)))+chip("📘 · 📸",`${R.filter(r=>r.fb).length} · ${R.filter(r=>r.ig).length}`)); });
+  return out;
 }
 function perfCopy(btn){ const {st,rows}=_perfRows(); const f=n=>typeof n==="number"?String(Math.round(n)):"-", pc=n=>typeof n==="number"?n.toFixed(1)+"%":"-";
   let t=[`HaJunNa 채널 성과 (${(st&&st.stats_day)||""} 기준, 최근 60일)`,"| 날짜 | # | 제목 | 주제 | 분위기 | 공개 | 조회 | 시청% | 좋아요 | 좋아요율 | 댓글 | 본인 외 댓글 | 구독+ | 훅 유지 | 큰 이탈(초) | 조회 추이 |","|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -3901,7 +3905,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.76";
+const BUILD_VERSION = "v15.77";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
