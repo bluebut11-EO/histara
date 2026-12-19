@@ -2291,7 +2291,7 @@ function _chWait(c){ const now=Date.now(), w=(c.rows||[]).filter(r=>r.publish_at
   return {n:w.length, next:w[0]||null}; }
 function chNextLine(){ const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
   return chs.map(c=>{ const W=_chWait(c), pub=(c.rows||[]).filter(r=>r.privacy==="public").length;
-    return `<div style="font-size:12px;color:var(--sub);margin-top:4px;line-height:1.55">${c.lang==="en"?"🅰":"📺"} <b style="color:var(--text)">${esc(c.name||c.ch)}</b> · ${W.next?`다음 공개 <b style="color:var(--gold)">${_mdh(W.next.publish_at)}</b> · 미리 만든 편 <b>${W.n}</b>${c.ahead?"/"+c.ahead:""}`:'<span style="color:var(--rose)">예약된 편 없음</span>'} · 공개 ${pub}편</div>`; }).join(""); }
+    return `<div style="font-size:12px;color:var(--sub);margin-top:4px;line-height:1.55">${c.icon||(c.lang==="en"?"🅰":"📺")} <b style="color:var(--text)">${esc(c.name||c.ch)}</b> · ${W.next?`다음 공개 <b style="color:var(--gold)">${_mdh(W.next.publish_at)}</b> · 미리 만든 편 <b>${W.n}</b>${c.ahead?"/"+c.ahead:""}`:'<span style="color:var(--rose)">예약된 편 없음</span>'} · 공개 ${pub}편</div>`; }).join(""); }
 // v15.75 새 채널 (Mint 7.33 상태 줄 channels) — 채널마다 최근 편 한 줄씩: 번호 · 제목 · 공개(예약) · 📘📸 · 조회
 function chBlocks(){
   const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
@@ -2302,9 +2302,9 @@ function chBlocks(){
     if(r.id) return ["👀 비공개","var(--gold)"];
     return ["⚠️ 안 올림","var(--rose)"]; };
   return chs.map(c=>{ const W=_chWait(c); return `<div class="card" style="padding:10px 12px 4px;margin:14px 0 0;border-color:rgba(255,214,102,.45)">
-    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${c.lang==="en"?"🅰":"📺"}</span>
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${c.icon||(c.lang==="en"?"🅰":"📺")}</span>
       <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">${esc(c.name||c.ch)}</div>
-        <div style="font-size:11px;color:var(--sub)">${(c.rows||[]).length}편${c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</div></div></div>
+        <div style="font-size:11px;color:var(--sub)">${(c.rows||[]).length}편${c.sched?` · ${esc(c.sched)}`:c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</div></div></div>
     <div style="font-size:12px;margin:6px 0 2px">${W.next?`⏰ 다음 공개 <b style="color:var(--gold)">${_mdh(W.next.publish_at)}</b> · 미리 만든 편 <b>${W.n}</b>${c.ahead?"/"+c.ahead:""}`:'<span style="color:var(--rose)">예약된 편 없음</span>'}</div>${top3("ch_"+c.ch,c.rows||[]).map(r=>{ const L=lab(r);
       return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
         <b style="min-width:34px;color:${L[1]}">#${esc(String(r.no).padStart(3,"0"))}</b>
@@ -3914,7 +3914,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.78";
+const BUILD_VERSION = "v15.79";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
