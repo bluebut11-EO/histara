@@ -2264,15 +2264,19 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
     <span style="font-size:22px">🏠</span><div style="flex:1;min-width:0;font-size:13px;color:var(--sub);line-height:1.5">Mint 상태·알림${nN?` <b style="color:var(--gold)">${nN}개</b>`:""}은 홈에서</div>
     <span style="color:var(--muted)">›</span></div>
   <div style="font-size:11px;font-weight:800;margin-bottom:6px">🎞️ 쇼츠 상태 <span style="font-weight:400;color:var(--sub)">${rows.length}편 · 대본·그림은 메일로</span></div>
-  ${rows.length?`<div class="card" style="padding:4px 10px">${rows.map(o=>{ const L=lab(o), v=o.s&&o.s.views;
+  ${rows.length?`<div class="card" style="padding:4px 10px">${top3("hajuna",rows).map(o=>{ const L=lab(o), v=o.s&&o.s.views;
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
       <b style="min-width:34px;color:${L[1]}">${o.no?"#"+esc(String(o.no)):"·"}</b>
       <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
         <div style="font-size:11px;color:${L[1]}">${L[0]}${v!=null?` <span style="color:var(--sub)">· 👁 ${f(v)}</span>`:""}</div></div>
-    </div>`; }).join("")}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
+    </div>`; }).join("")}${moreBtn("hajuna",rows.length)}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
   ${chBlocks()}
   <div id="shortsResult" style="margin-top:10px"></div>`;
 }
+// v15.76 목록은 최근 3편만 · 나머지는 버튼으로 펼침 (운영자 12/18)
+function moreBtn(key,n){ const open=(STATE.listOpen||{})[key];
+  return n>3?`<div onclick="STATE.listOpen=Object.assign({},STATE.listOpen,{'${key}':!${open?1:0}});switchStudio()" style="text-align:center;padding:8px 0 6px;border-top:1px solid var(--border);font-size:11px;color:var(--sub);cursor:pointer">${open?"▲ 접기":`▼ ${n-3}편 더 보기`}</div>`:""; }
+function top3(key,arr){ return (STATE.listOpen||{})[key]?arr:arr.slice(0,3); }
 // v15.75 새 채널 (Mint 7.33 상태 줄 channels) — 채널마다 최근 편 한 줄씩: 번호 · 제목 · 공개(예약) · 📘📸 · 조회
 function chBlocks(){
   const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
@@ -2283,12 +2287,12 @@ function chBlocks(){
     if(r.id) return ["👀 비공개","var(--gold)"];
     return ["⚠️ 안 올림","var(--rose)"]; };
   return chs.map(c=>`<div style="font-size:11px;font-weight:800;margin:14px 0 6px">${c.lang==="en"?"🅰":"📺"} ${esc(c.name||c.ch)} <span style="font-weight:400;color:var(--sub)">${(c.rows||[]).length}편${c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</span></div>
-    <div class="card" style="padding:4px 10px">${(c.rows||[]).map(r=>{ const L=lab(r);
+    <div class="card" style="padding:4px 10px">${top3("ch_"+c.ch,c.rows||[]).map(r=>{ const L=lab(r);
       return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
         <b style="min-width:34px;color:${L[1]}">#${esc(String(r.no).padStart(3,"0"))}</b>
         <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.id?`<a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(r.title||"")}</a>`:esc(r.title||"")}</div>
           <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}${typeof r.views==="number"?` · 👁 ${f(r.views)}`:""}</span>${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
-      </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}</div>`).join("");
+      </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}${moreBtn("ch_"+c.ch,(c.rows||[]).length)}</div>`).join("");
 }
 // 📊 채널 성과 판 (v14.1) — Mint가 하루 한 번 채널의 최근 60일 영상 숫자를 상태 줄에 실어 보냄. 10/30 회의 자료
 function _perfRows(){
@@ -3897,7 +3901,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.75";
+const BUILD_VERSION = "v15.76";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
