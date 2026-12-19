@@ -2239,7 +2239,7 @@ function renderMintHub(){
   markSeenLater("studio", notes.filter(x=>!x.read).map(x=>x.id));
   if(syncConfigured() && Date.now()-MINT_REQ.at>60000) setTimeout(()=>mintReqRefresh(false),50);
   return `${mintStatusCard()}${noticeSummary(notes)}${notes.map(noticeCard).join("")}
-    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+protocolCard();   // v15.77 블로그 성과 뺌 (운영자 12/18)   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
+    <div class="hub-sec">한눈에</div>${(()=>{ const b=teamCard()+perfBoard()+blogBoard()+protocolCard();   // v15.77.1 블로그 성과는 그대로 (운영자 12/18)   // v15.68 동기화 안 된 기기에서 빈 제목만 보이지 않게
       return b||`<div class="card" style="padding:12px 13px;margin-bottom:12px;font-size:14px;color:var(--sub);line-height:1.6">${syncConfigured()?"Mint가 아직 성과 숫자를 올리지 않았어요 — 6시간마다 올라와요":"동기화하면 성과판이 보여요 (설정 → 동기화)"}</div>`; })()}${noticeArchive()}`;
 }
 function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 '상태 칸만 보게 단순화' — 대본은 메일로 봄). 카드가 없는 편도 채널 숫자에서 채움
@@ -3905,7 +3905,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.77";
+const BUILD_VERSION = "v15.77.1";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
