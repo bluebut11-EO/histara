@@ -2286,6 +2286,12 @@ function mline(x){ if(!x) return ""; const f=n=>Math.round(n).toLocaleString("ko
 function moreBtn(key,n){ const open=(STATE.listOpen||{})[key];
   return n>3?`<div onclick="STATE.listOpen=Object.assign({},STATE.listOpen,{'${key}':!${open?1:0}});switchStudio()" style="text-align:center;padding:8px 0 6px;border-top:1px solid var(--border);font-size:11px;color:var(--sub);cursor:pointer">${open?"▲ 접기":`▼ ${n-3}편 더 보기`}</div>`:""; }
 function top3(key,arr){ return (STATE.listOpen||{})[key]?arr:arr.slice(0,3); }
+// v15.78 새 채널 다음 공개·미리 만든 편 (운영자 12/19 'Histara에 잘 보이게') — 홈 Mint 상태 카드와 스튜디오 채널 머리에
+function _chWait(c){ const now=Date.now(), w=(c.rows||[]).filter(r=>r.publish_at&&new Date(r.publish_at)>now).sort((x,y)=>x.publish_at>y.publish_at?1:-1);
+  return {n:w.length, next:w[0]||null}; }
+function chNextLine(){ const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
+  return chs.map(c=>{ const W=_chWait(c), pub=(c.rows||[]).filter(r=>r.privacy==="public").length;
+    return `<div style="font-size:12px;color:var(--sub);margin-top:4px;line-height:1.55">${c.lang==="en"?"🅰":"📺"} <b style="color:var(--text)">${esc(c.name||c.ch)}</b> · ${W.next?`다음 공개 <b style="color:var(--gold)">${_mdh(W.next.publish_at)}</b> · 미리 만든 편 <b>${W.n}</b>${c.ahead?"/"+c.ahead:""}`:'<span style="color:var(--rose)">예약된 편 없음</span>'} · 공개 ${pub}편</div>`; }).join(""); }
 // v15.75 새 채널 (Mint 7.33 상태 줄 channels) — 채널마다 최근 편 한 줄씩: 번호 · 제목 · 공개(예약) · 📘📸 · 조회
 function chBlocks(){
   const st=mintStatus(), chs=(st&&st.channels)||[]; if(!chs.length) return "";
@@ -2295,13 +2301,16 @@ function chBlocks(){
     if(t&&!isNaN(t)) return [`⏰ ${t.getMonth()+1}/${t.getDate()} ${t.toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})} 공개`,"var(--gold)"];
     if(r.id) return ["👀 비공개","var(--gold)"];
     return ["⚠️ 안 올림","var(--rose)"]; };
-  return chs.map(c=>`<div style="font-size:11px;font-weight:800;margin:14px 0 6px">${c.lang==="en"?"🅰":"📺"} ${esc(c.name||c.ch)} <span style="font-weight:400;color:var(--sub)">${(c.rows||[]).length}편${c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</span></div>
-    <div class="card" style="padding:4px 10px">${top3("ch_"+c.ch,c.rows||[]).map(r=>{ const L=lab(r);
+  return chs.map(c=>{ const W=_chWait(c); return `<div class="card" style="padding:10px 12px 4px;margin:14px 0 0;border-color:rgba(255,214,102,.45)">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">${c.lang==="en"?"🅰":"📺"}</span>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800">${esc(c.name||c.ch)}</div>
+        <div style="font-size:11px;color:var(--sub)">${(c.rows||[]).length}편${c.auto?` · 하루 한 편 자동${c.until?` (~${esc(String(c.until).slice(5).replace("-","/"))})`:""}`:""}</div></div></div>
+    <div style="font-size:12px;margin:6px 0 2px">${W.next?`⏰ 다음 공개 <b style="color:var(--gold)">${_mdh(W.next.publish_at)}</b> · 미리 만든 편 <b>${W.n}</b>${c.ahead?"/"+c.ahead:""}`:'<span style="color:var(--rose)">예약된 편 없음</span>'}</div>${top3("ch_"+c.ch,c.rows||[]).map(r=>{ const L=lab(r);
       return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
         <b style="min-width:34px;color:${L[1]}">#${esc(String(r.no).padStart(3,"0"))}</b>
         <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.id?`<a href="https://youtu.be/${esc(r.id)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(r.title||"")}</a>`:esc(r.title||"")}</div>
-          <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}</span>${mline(r)}${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
-      </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}${moreBtn("ch_"+c.ch,(c.rows||[]).length)}</div>`).join("");
+          <div style="font-size:11px;color:${L[1]}">${L[0]} <span style="color:var(--sub)">${r.made&&r.privacy!=="public"?`· ${Number(r.made.slice(5,7))}/${Number(r.made.slice(8,10))} 만듦 `:""}${r.fb?"· 📘":""}${r.ig?(r.ig_url?` · <a href="${esc(r.ig_url)}" target="_blank" rel="noopener" style="color:var(--sub)">📸</a>`:" · 📸"):""}</span>${mline(r)}${r.warn?` <span style="color:var(--rose)">· ${esc(String(r.warn).slice(0,60))}</span>`:""}</div></div>
+      </div>`; }).join("")||`<div style="padding:10px 0;font-size:11px;color:var(--muted)">아직 편이 없어요.</div>`}${moreBtn("ch_"+c.ch,(c.rows||[]).length)}</div>`; }).join("");
 }
 // 📊 채널 성과 판 (v14.1) — Mint가 하루 한 번 채널의 최근 60일 영상 숫자를 상태 줄에 실어 보냄. 10/30 회의 자료
 function _perfRows(){
@@ -2445,7 +2454,7 @@ function mintStatusCard(){
       <span style="font-size:26px">${st[0]}</span>
       <div style="flex:1;min-width:0">
         <div style="font-size:15px;font-weight:800;color:${st[2]}">${st[1]}</div>
-        <div style="font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55">${m.checked_at?'마지막 확인 '+_mdh(m.checked_at):''}${alive}${next?' · '+next:''}${login}${m.pending?' · <span style="color:var(--gold)">못 올린 영상 1편 대기</span>':''}${m.book?' · 📚 '+esc(m.book):''}${(()=>{ const b=m.blog_stats; if(!b) return ''; const n=(b.posts||[]).filter(r=>r.status==="예약"&&r.at&&new Date(r.at)>Date.now()).sort((x,y)=>x.at>y.at?1:-1)[0]; return n?` · 📝 다음 글 <b>${_mdh(n.at)}</b>`:''; })()}</div>
+        <div style="font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55">${m.checked_at?'마지막 확인 '+_mdh(m.checked_at):''}${alive}${next?' · '+next:''}${login}${m.pending?' · <span style="color:var(--gold)">못 올린 영상 1편 대기</span>':''}${m.book?' · 📚 '+esc(m.book):''}${(()=>{ const b=m.blog_stats; if(!b) return ''; const n=(b.posts||[]).filter(r=>r.status==="예약"&&r.at&&new Date(r.at)>Date.now()).sort((x,y)=>x.at>y.at?1:-1)[0]; return n?` · 📝 다음 글 <b>${_mdh(n.at)}</b>`:''; })()}</div>${chNextLine()}
         ${m.result?`<div style="font-size:12px;color:${fail?'var(--gold)':'var(--muted)'};margin-top:2px;line-height:1.45">${fail?'⚠️ ':'· '}${esc(m.result)}</div>`:""}
       </div>
     </div>${todo}${mintCtl()}</div>`;
@@ -3905,7 +3914,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.77.1";
+const BUILD_VERSION = "v15.78";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
