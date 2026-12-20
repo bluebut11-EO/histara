@@ -2249,7 +2249,7 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
   cs.forEach(x=>{ if(x&&x.id) csBy[x.id]=x; });
   const rows=cards.map(r=>{ const p=r.pkg||{}, s=r.yt&&r.yt.id?csBy[r.yt.id]:null;
       return {no:p.no||"", d:p.dstr||"", t:(p.publish&&p.publish.title)||(r.polish&&r.polish.title)||p.title||r.title||"", r, s, url:r.yt&&r.yt.id?`https://youtu.be/${r.yt.id}`:""}; })
-    .concat(cs.filter(x=>x&&x.id&&!byYt[x.id]).map(x=>({no:x.no||"", d:(x.pub||"").slice(0,10), t:x.title||"", r:null, s:x, url:`https://youtu.be/${x.id}`})));
+    .concat(cs.filter(x=>x&&x.id&&!byYt[x.id]&&x.kind!=="song").map(x=>({no:x.no||"", d:(x.pub||"").slice(0,10), t:x.title||"", r:null, s:x, url:`https://youtu.be/${x.id}`})));
   rows.sort((x,y)=>(x.no&&y.no)?(Number(y.no)-Number(x.no)):(String(y.d).localeCompare(String(x.d)) || (Number(y.no)||0)-(Number(x.no)||0)));   // 번호가 아직 없는 편(카드 없음)은 날짜로 제자리에
   const lab=o=>{ const r=o.r||{}, s=o.s;
     if(r.auto&&r.auto.ok===false) return ["⚠️ 제작 실패","var(--danger)"];
@@ -2270,9 +2270,24 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
       <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.url?`<a href="${o.url}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.t)}</a>`:esc(o.t)}</div>
         <div style="font-size:11px;color:${L[1]}">${L[0]}${mline(o.s)}</div></div>
     </div>`; }).join("")}${moreBtn("hajuna",rows.length)}</div>`:`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 쇼츠가 없어요.</div>`}
+  ${songBlock(cs)}
   ${chBlocks()}
   <div id="shortsResult" style="margin-top:10px"></div>`;
 }
+// v15.80 🎵 하준나 노래 (위로송) — 쇼츠 이야기와 따로 (운영자 12/19 '숏츠의 다른 영상과는 분리 · 최근 3개 우선 · 나머진 히든 · 조회 평가는 하준나 표에 합쳐') · Mint 7.40.2 channel_stats kind=song
+function songBlock(cs){ const R=(cs||[]).filter(x=>x&&x.kind==="song").sort((x,y)=>String(y.publish_at||y.pub||"").localeCompare(String(x.publish_at||x.pub||"")));
+  if(!R.length) return "";
+  const lab=r=>{ if(r.privacy==="public") return ["✅ 공개","var(--mint)"];
+    if(r.publish_at){ const t=new Date(r.publish_at); if(!isNaN(t)&&t>Date.now()) return [`⏰ 공개 예약 · ${_mdh(r.publish_at)}`,"var(--gold)"]; }
+    return ["👀 비공개","var(--gold)"]; };
+  const nx=R.filter(r=>r.privacy!=="public"&&r.publish_at&&new Date(r.publish_at)>Date.now()).sort((x,y)=>x.publish_at>y.publish_at?1:-1)[0];
+  return `<div style="font-size:11px;font-weight:800;margin:14px 0 6px">🎵 노래 <span style="font-weight:400;color:var(--sub)">${R.length}곡 · 공개 ${R.filter(r=>r.privacy==="public").length}${nx?` · 다음 공개 ${_mdh(nx.publish_at)}`:""} · 숫자는 하준나 성과에 합쳐짐</span></div>
+  <div class="card" style="padding:4px 10px">${top3("song",R).map(o=>{ const L=lab(o);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--border);font-size:12px">
+      <b style="min-width:34px;color:${L[1]}">🎵</b>
+      <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><a href="https://youtu.be/${esc(o.id)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(o.title||"")}</a></div>
+        <div style="font-size:11px;color:${L[1]}">${L[0]}${mline(o)}</div></div>
+    </div>`; }).join("")}${moreBtn("song",R.length)}</div>`; }
 // v15.77 영상별 숫자 한 줄 (채널 성과 표에서 옮김): 👁 조회 · 시청 % · 👍율 · 💬 · 구독+ · 훅
 function mline(x){ if(!x) return ""; const f=n=>Math.round(n).toLocaleString("ko-KR"), a=[];
   if(typeof x.views==="number") a.push(`👁 ${f(x.views)}`);
@@ -2317,7 +2332,7 @@ function _perfRows(){
   const st=STUDIO_ITEMS.find(x=>x&&x.type==="status"); const rows=(st&&st.channel_stats)||[];
   const byId={}; shortsItems().forEach(r=>{ if(r.yt&&r.yt.id) byId[r.yt.id]=r; });
   return {st, rows:rows.map(x=>{ const it=byId[x.id]; const p=(it&&it.pkg)||{};
-    return Object.assign({},x,{no:p.no||"", topic:p.fmt?("실험 "+p.fmt):p.topic==="wisdom"?"지혜":"부모", mood:(p.music&&p.music.mood)||"",
+    return Object.assign({},x,{no:p.no||"", topic:x.kind==="song"?"노래":p.fmt?("실험 "+p.fmt):p.topic==="wisdom"?"지혜":"부모", mood:(p.music&&p.music.mood)||"",
       title:x.title||p.title||"", lr:(x.views&&x.likes!=null)?x.likes/x.views*100:null}); })};
 }
 function _spark(h){ h=(h||[]).filter(v=>typeof v==="number"); if(h.length<2) return "";
@@ -3914,7 +3929,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.79";
+const BUILD_VERSION = "v15.80";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
