@@ -2135,7 +2135,7 @@ const MINT_REQ_TXT={new:"⏳ 보냄 — Mint가 5분 안에 받아요", wait:"�
 function mintReqStatus(){
   if(!syncConfigured()) return `<div style="font-size:11px;color:var(--gold);margin-bottom:8px">⚠ 클라우드 동기화가 설정된 기기에서만 Mint에 요청할 수 있어요.</div>`;
   if(Date.now()-MINT_REQ.at>60000) setTimeout(()=>mintReqRefresh(false),50);
-  const last=MINT_REQ.list.slice(-2).reverse();
+  const last=MINT_REQ.list.filter(x=>!x.at||Date.now()-new Date(x.at).getTime()<12*3600000).slice(-2).reverse();   // v15.81 12시간 지난 요청 결과는 숨김 (옛 판 번호가 지금처럼 보이지 않게)
   if(MINT_REQ.err) return `<div style="font-size:11px;color:var(--rose);margin-bottom:8px">⚠ ${esc(MINT_REQ.err)}</div>`;
   if(!last.length) return "";
   return `<div style="font-size:11px;line-height:1.7;background:var(--deep);border-radius:8px;padding:7px 9px;margin-bottom:8px">${last.map(x=>
@@ -2465,10 +2465,9 @@ function mintStatusCard(){
   const login=loginLeft===null?"":` · YouTube 로그인 <b style="color:${loginLeft<=3?'var(--gold)':'inherit'}">${loginLeft<0?'풀림':_md(m.login_until)+'까지'}</b>`;
   const todo=down?_todoList(MINT_DOWN_TODO):stale?_todoList(["Mint 노트북 전원·잠자기 확인 (뚜껑을 닫았다면 잠들었는지)","Mint 터미널(Ctrl+Alt+T)에서 systemctl --user list-timers hajuna-auto.timer → LAST 시각 확인","지금 바로 확인만: python3 ~/hajuna/auto/run.py"]):"";
   return `<div class="card" style="padding:10px 13px;margin-bottom:12px;border-color:${st[2]}66">
-    <div style="display:flex;align-items:center;gap:8px">
-      <span style="font-size:26px">${st[0]}</span>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:15px;font-weight:800;color:${st[2]}">${st[1]}</div>
+    <div>
+      <div style="min-width:0">
+        <div style="font-size:15px;font-weight:800;color:${st[2]};display:flex;align-items:center;gap:6px"><span style="font-size:17px">${st[0]}</span>${st[1]}</div>
         <div style="font-size:12px;color:var(--sub);margin-top:3px;line-height:1.55">${m.checked_at?'마지막 확인 '+_mdh(m.checked_at):''}${alive}${next?' · '+next:''}${login}${m.pending?' · <span style="color:var(--gold)">못 올린 영상 1편 대기</span>':''}${m.book?' · 📚 '+esc(m.book):''}${(()=>{ const b=m.blog_stats; if(!b) return ''; const n=(b.posts||[]).filter(r=>r.status==="예약"&&r.at&&new Date(r.at)>Date.now()).sort((x,y)=>x.at>y.at?1:-1)[0]; return n?` · 📝 다음 글 <b>${_mdh(n.at)}</b>`:''; })()}</div>${chNextLine()}
         ${m.result?`<div style="font-size:12px;color:${fail?'var(--gold)':'var(--muted)'};margin-top:2px;line-height:1.45">${fail?'⚠️ ':'· '}${esc(m.result)}</div>`:""}
       </div>
@@ -3929,7 +3928,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.80";
+const BUILD_VERSION = "v15.81";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
