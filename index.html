@@ -589,6 +589,7 @@ let STUDIO_DELETED = (function(){ try{return JSON.parse(localStorage.getItem('hi
 function _tombSave(){ STUDIO_DELETED=STUDIO_DELETED.slice(-400); try{localStorage.setItem('histara_deleted', JSON.stringify(STUDIO_DELETED))}catch(e){} }
 function _tombAdd(ids){ const s=new Set(STUDIO_DELETED.map(String)); (ids||[]).forEach(i=>{ if(i!=null&&i!==1&&!s.has(String(i))){ STUDIO_DELETED.push(i); s.add(String(i)); } }); _tombSave(); }
 function _tombFilter(arr){ const s=new Set(STUDIO_DELETED.map(String)); return (arr||[]).filter(x=>x&&x.type!=="tomb"&&!s.has(String(x.id))); }
+function forgetStudio(ids){ _tombAdd(ids); STUDIO_ITEMS=_tombFilter(STUDIO_ITEMS); persistStudio(); return STUDIO_ITEMS.length; }
 function _studioForCloud(){ return _tombFilter(STUDIO_ITEMS).concat(STUDIO_DELETED.length?[{id:1,type:"tomb",ids:STUDIO_DELETED.slice(),read:true,upd:Date.now()}]:[]); }
 function persistStudio(){ try{localStorage.setItem('histara_studio', JSON.stringify(STUDIO_ITEMS.slice(0,80)))}catch(e){} try{syncPushDebounced();}catch(e){} }
 function addStudioItem(obj){
