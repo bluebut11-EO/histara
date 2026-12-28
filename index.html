@@ -30,7 +30,6 @@ html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;position:fixed;width:100%}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;width:100%}
 @media(min-width:640px){#app{border-left:1px solid var(--border);border-right:1px solid var(--border);box-shadow:0 0 40px rgba(0,0,0,.35)}}
-
 .topbar{padding:max(env(safe-area-inset-top),12px) 16px 10px;
   background:linear-gradient(180deg,var(--deep) 0%,rgba(6,10,20,.9) 100%);
   border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:58px}
@@ -45,14 +44,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;pos
   border-radius:20px;padding:4px 9px;font-size:11px;color:var(--ok);font-weight:600;letter-spacing:1px}
 .pulse-dot{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
 .tabs{display:flex;gap:0;background:var(--deep);border-bottom:1px solid var(--border);overflow-x:auto;flex-shrink:0}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:11px 13px;font-size:10.5px;font-weight:600;color:var(--sub);
   border:none;background:none;cursor:pointer;white-space:nowrap;
   border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.3px}
-.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
-.tbadge{position:absolute;top:5px;right:3px;background:var(--rose);color:#fff;border-radius:8px;min-width:14px;height:14px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 3px}
 /* HOME MENU MAP */
 .home-wrap{padding:14px 14px 28px}
 .home-greet{font-size:12px;color:var(--sub);margin-bottom:3px}
@@ -65,112 +61,46 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;pos
 .tile-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:9px}
 .tile-name{font-size:14px;font-weight:700;line-height:1.2}
 .tile-desc{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.4}
-.tile-badge{position:absolute;top:11px;right:11px;background:var(--rose);color:#fff;border-radius:10px;
-  min-width:18px;height:18px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .tile-flag{position:absolute;top:10px;right:10px;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;letter-spacing:.3px;display:inline-flex;align-items:center;gap:3px}
 .flag-new{background:rgba(91,214,166,.18);color:var(--mint)}
 .flag-confirm{background:rgba(239,141,163,.2);color:var(--rose);animation:softpulse 2s ease-in-out infinite}
 .flag-info{background:rgba(107,197,224,.16);color:var(--sky)}
 @keyframes softpulse{0%,100%{opacity:1}50%{opacity:.55}}
-.tile-wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:13px;min-height:0;padding:13px 15px}
-.tile-wide .tile-ic{margin-bottom:0}
 .backbar{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--deep);border-bottom:1px solid var(--border)}
 .backbtn{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);
   border-radius:10px;padding:7px 12px;color:var(--text);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
 .backbtn:active{transform:scale(.95)}
 .backbar-title{font-size:13px;font-weight:700;color:var(--text)}
-
 .content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:16px}
 .content::-webkit-scrollbar{width:3px}
 .content::-webkit-scrollbar-thumb{background:var(--muted);border-radius:2px}
-
-/* OFFICE */
-.office-wrap{position:relative;width:100%;
-  background:linear-gradient(180deg,#08122a 0%,#050a18 100%);
-  border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:14px}
-.office-sky{height:50px;background:linear-gradient(180deg,#030610 0%,#071228 100%);position:relative;overflow:hidden}
-.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite}
-@keyframes twinkle{0%,100%{opacity:.8}50%{opacity:.1}}
-.office-floor{display:flex;min-height:190px;padding:10px 8px 0;align-items:flex-end;overflow-x:auto}
-.office-floor::-webkit-scrollbar{display:none}
-.office-section{flex-shrink:0;width:68px;display:flex;flex-direction:column;align-items:center;margin-right:4px}
-.desk{width:62px;height:22px;background:linear-gradient(180deg,#1e3050,#152040);
-  border-radius:5px 5px 0 0;border:1px solid #253a5a}
-.floor-div{width:1px;background:linear-gradient(180deg,transparent,var(--border),transparent);
-  height:140px;align-self:center;flex-shrink:0;margin:0 3px}
-.avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:20px;cursor:pointer;margin-bottom:2px;transition:transform .2s}
-.avatar:active{transform:scale(.88)}
-.avatar.busy{animation:work 1.2s ease-in-out infinite}
-.avatar.meeting{animation:meet 2s ease-in-out infinite}
-.avatar.rest{animation:rest-anim 3s ease-in-out infinite}
-.avatar.work{animation:idle 3.5s ease-in-out infinite}
-@keyframes work{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
-@keyframes meet{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-@keyframes rest-anim{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.speech-bub{position:absolute;top:-26px;left:50%;transform:translateX(-50%);
-  background:var(--card);border:1px solid var(--border);border-radius:7px;
-  padding:3px 6px;font-size:11px;white-space:nowrap;color:var(--text);
-  opacity:0;pointer-events:none;z-index:5;max-width:90px;text-align:center;
-  animation:bub 7s ease-in-out infinite}
-.speech-bub::after{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);
-  border:3px solid transparent;border-top-color:var(--border)}
-@keyframes bub{0%,10%,80%,100%{opacity:0;transform:translateX(-50%) translateY(3px)}
-  20%,70%{opacity:1;transform:translateX(-50%) translateY(0)}}
-.av-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
-.av-name{font-size:11px;font-weight:600;text-align:center;line-height:1.2}
-
 /* CARDS */
 .card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px}
-.paper-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px;
-  border-left:3px solid var(--hla)}
-.sci-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:14px;margin-bottom:10px;
-  border-left:3px solid var(--sci)}
 .update-card{background:linear-gradient(135deg,rgba(72,200,240,.06),rgba(176,136,248,.04));
   border:1px solid rgba(72,200,240,.25);border-radius:13px;padding:14px;margin-bottom:10px}
-.agent-card{background:var(--card);border:1px solid var(--border);border-radius:13px;
-  padding:13px;margin-bottom:9px;cursor:pointer;transition:border-color .2s}
-.agent-card.open{border-color:var(--gold)}
-.recruit-card{background:linear-gradient(135deg,rgba(245,200,66,.04),rgba(245,200,66,.01));
-  border:1px dashed rgba(245,200,66,.35);border-radius:13px;padding:14px;margin-bottom:10px}
-.reorg-card{background:rgba(47,232,160,.03);border:1px solid rgba(47,232,160,.2);
-  border-radius:13px;padding:14px;margin-bottom:10px}
-.meeting-card{background:linear-gradient(135deg,rgba(176,136,248,.06),rgba(72,200,240,.04));
-  border:1px solid rgba(176,136,248,.2);border-radius:13px;padding:14px;margin-bottom:10px}
-
 /* ROW / ITEMS */
 .row-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);
   font-size:11px;line-height:1.5;align-items:flex-start}
 .row-item:last-child{border-bottom:none}
 .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px}
-
 /* TYPOGRAPHY */
 h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:2px}
 .pg-sub{font-size:11px;color:var(--sub);margin-bottom:14px}
 .lbl{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--sub);margin-bottom:7px}
 .chip{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px;margin:2px}
-.stat-bar{height:3px;background:var(--muted);border-radius:2px;overflow:hidden;margin-top:5px}
-.stat-fill{height:100%;border-radius:2px;transition:width 1.5s}
 .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;margin:2px;display:inline-block}
-
 /* BUTTONS */
 input,textarea{width:100%;padding:10px 12px;background:var(--card);border:1px solid var(--border);
   border-radius:9px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif}
 input:focus,textarea:focus{border-color:var(--gold)}
 .btn-gold{background:var(--gold);color:#000;font-weight:700;font-size:12px;
   border:none;border-radius:9px;padding:10px;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif}
-.btn-ok{background:rgba(47,232,160,.15);color:var(--ok);border:1px solid rgba(47,232,160,.35);
-  font-weight:600;font-size:11px;border-radius:9px;padding:8px;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif}
-.btn-dim{background:rgba(42,58,84,.5);color:var(--sub);border:1px solid var(--border);
-  font-weight:600;font-size:11px;border-radius:9px;padding:8px;cursor:pointer;width:100%;font-family:'DM Sans',sans-serif}
 .pill{display:inline-block;padding:4px 10px;background:var(--card);border:1px solid var(--border);
   border-radius:12px;color:var(--sub);font-size:11px;margin:2px;cursor:pointer}
 .pill-on{background:var(--mint);color:#10151f;border-color:var(--mint);font-weight:700}
 .spinner{width:24px;height:24px;border:2px solid rgba(245,200,66,.15);border-top-color:var(--gold);
   border-radius:50%;animation:spin 1s linear infinite;margin:20px auto}
 @keyframes spin{to{transform:rotate(360deg)}}
-.loading-txt{text-align:center;font-size:11px;color:var(--sub);margin-top:6px}
 /* v15.53 머리: 로고 · 이름(+버전·실제 팀 수) · ↻ — 글자를 키운 폰에서도 화면 밖으로 안 나감 */
 .brand-box{min-width:0}
 .brand-box .brand-name{font-size:clamp(13px,4.4vw,17px);white-space:normal;line-height:1.1}
@@ -181,7 +111,6 @@ input:focus,textarea:focus{border-color:var(--gold)}
 .reload-btn .rl-i{font-size:22px;line-height:1;font-weight:700}.reload-btn .rl-txt{font-size:11px;font-weight:700;letter-spacing:0}
 .reload-btn:disabled{opacity:.6}
 .mint-ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.mint-remote{padding:13px 13px 11px;margin-bottom:14px;border-color:rgba(239,141,163,.4);background:linear-gradient(135deg,rgba(239,141,163,.1),transparent)}
 .hub-sec{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:4px 2px 8px}
 .mint-ctl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:10px 4px;
   background:var(--deep);border:1.5px solid var(--border);border-radius:14px;color:var(--text);cursor:pointer;font-family:inherit}
@@ -261,7 +190,6 @@ const AGENT_ALIAS={NOVA:"HS-01",Theo:"HS-01",Choi:"DIR-00",MAX:"성장",Atlas:"D
   "Dr. Müller":"HLA-05",Minho:"HLA-01",Standards:"HLA-02"};
 function agentOf(key){ const k=AGENT_ALIAS[key]||key; return AGENTS.find(a=>a.id===k||a.name===k)||null; }
 let STATE={tab:"home",selectedAgent:null,openReport:null,capcutLang:(function(){try{return localStorage.getItem('histara_capcutlang')||'en'}catch(e){return 'en'}})()};
-function setCapcutLang(l){ STATE.capcutLang=l; try{localStorage.setItem('histara_capcutlang',l)}catch(e){} if(typeof go==='function') go('studio'); }
 
 const TABS_DEF=[   // v15.72 영어·팀 탭 지움 (운영자 12/12) — 실제 팀은 홈 '실제 팀' 카드
   {id:"studio",  icon:"🎬",label:"콘텐츠 스튜디오"},
@@ -635,7 +563,6 @@ function sectionItems(sec){ return REPORTS.filter(r=>(r.section||TYPE_SECTION[r.
 const NEW_DAYS=14;
 function _created(x){ const id=Number(x&&x.id); return id>1.5e12&&id<5e12?id:0; }
 function isNew(x){ return !!(x&&!x.read&&!x.done&&_created(x)&&(Date.now()-_created(x))<NEW_DAYS*864e5); }
-function studioVisible(){ return STUDIO_ITEMS.filter(x=>x&&(x.type==="shorts"||(x.type==="notice"&&!x.done))); }
 function unreadCount(sec){ if(sec==="studio") return shortsItems().filter(isNew).length;   // v15.57 알림은 홈에 있음 → 스튜디오 NEW는 만든 쇼츠만
   return sectionItems(sec).filter(isNew).length; }
 // 14일이 지난 '안 읽음'은 새 글이 아님 → 읽음으로 정리 (동기화로 다른 기기에도)
@@ -662,7 +589,6 @@ let STUDIO_DELETED = (function(){ try{return JSON.parse(localStorage.getItem('hi
 function _tombSave(){ STUDIO_DELETED=STUDIO_DELETED.slice(-400); try{localStorage.setItem('histara_deleted', JSON.stringify(STUDIO_DELETED))}catch(e){} }
 function _tombAdd(ids){ const s=new Set(STUDIO_DELETED.map(String)); (ids||[]).forEach(i=>{ if(i!=null&&i!==1&&!s.has(String(i))){ STUDIO_DELETED.push(i); s.add(String(i)); } }); _tombSave(); }
 function _tombFilter(arr){ const s=new Set(STUDIO_DELETED.map(String)); return (arr||[]).filter(x=>x&&x.type!=="tomb"&&!s.has(String(x.id))); }
-function forgetStudio(ids){ _tombAdd(ids); STUDIO_ITEMS=_tombFilter(STUDIO_ITEMS); persistStudio(); return STUDIO_ITEMS.length; }
 function _studioForCloud(){ return _tombFilter(STUDIO_ITEMS).concat(STUDIO_DELETED.length?[{id:1,type:"tomb",ids:STUDIO_DELETED.slice(),read:true,upd:Date.now()}]:[]); }
 function persistStudio(){ try{localStorage.setItem('histara_studio', JSON.stringify(STUDIO_ITEMS.slice(0,80)))}catch(e){} try{syncPushDebounced();}catch(e){} }
 function addStudioItem(obj){
@@ -680,8 +606,6 @@ function addStudioItem(obj){
   try{ logActivity('studio', obj.agent, obj.title); }catch(e){}
   return 'new';
 }
-function delStudioItem(id){ forgetStudio([id]); switchStudio(STATE.studioTab||'idea'); }
-function toggleStudioItem(id){ STATE.openStudio=(STATE.openStudio===id?null:id); const it=STUDIO_ITEMS.find(x=>x.id===id); if(it){ if(it.pkg)LAST_SHORTS=it.pkg; if(STATE.openStudio===id){it.read=true; it.read_at=Date.now(); persistStudio();} } switchStudio(STATE.studioTab||'idea'); renderTabs(); }
 // dedup by CONTENT (Verity). identical → suppressed; changed → revised; new → added.
 function normContent(s){ return (s||"").replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(); }
 function reportSig(r){ return (sectionOf(r))+"|"+((r.title||"").replace(/^[🔄📋📈⭐🔍📐🧬🗂️🌅🌐💡🎓]\s*/,"").trim()); }
@@ -738,7 +662,6 @@ function confirmDelSec(sec,id){ const r=REPORTS.find(x=>x.id===id); const t=r?r.
 // group collapse state (default: open only if the group has unread items)
 function groupOpen(key, hasUnread){ STATE.openGroups=STATE.openGroups||{}; return (key in STATE.openGroups) ? STATE.openGroups[key] : !!hasUnread; }
 function toggleSecGroup(sec,key){ STATE.openGroups=STATE.openGroups||{}; const cur=(key in STATE.openGroups)?STATE.openGroups[key]:false; STATE.openGroups[key]=!cur; rerenderSection(sec); }
-function toggleStudioGroup(key){ STATE.openGroups=STATE.openGroups||{}; const cur=(key in STATE.openGroups)?STATE.openGroups[key]:false; STATE.openGroups[key]=!cur; switchStudio(STATE.studioTab||'idea'); }
 function rerenderSection(sec){
   if(sec==="advisor"){ const b=document.getElementById("advisor-saved"); if(b)b.innerHTML=savedListHTML("advisor"); }
   else if(sec==="invest"){ const b=document.getElementById("invest-saved"); if(b)b.innerHTML=savedListHTML("invest"); }
@@ -944,13 +867,6 @@ function logActivity(domain, agent, title){
     AGENT_MEMORY.push({ d:domain||"", a, t:(title||"").slice(0,80), ts:Date.now() }); });
   if(AGENT_MEMORY.length>420) AGENT_MEMORY=AGENT_MEMORY.slice(-400);
   persistAgentMem();
-}
-function agentStats(name){
-  const mine=AGENT_MEMORY.filter(m=>m.a===name);
-  if(!mine.length) return null;
-  const domains={}; mine.forEach(m=>{ if(m.d) domains[m.d]=(domains[m.d]||0)+1; });
-  const topDomain=Object.keys(domains).sort((a,b)=>domains[b]-domains[a])[0]||"";
-  return { count:mine.length, last:mine[mine.length-1].t, domains:Object.keys(domains).length, topDomain };
 }
 
 // ── USAGE / COST TRACKING (Dr. Nakamura + Ledger + Optimizer) ──
@@ -1177,7 +1093,6 @@ function usageRange(fromYM,toYM){
   const months=usageByMonth(fromYM,toYM);
   return months.reduce((s,m)=>({cost:s.cost+m.cost,in:s.in+m.in,out:s.out+m.out,searches:s.searches+m.searches,calls:s.calls+m.calls}),{cost:0,in:0,out:0,searches:0,calls:0});
 }
-function thisMonthCost(){ const ym=localDay().slice(0,7); const m=usageByMonth(ym,ym)[0]; return m?m.cost:0; }
 function searchToggleBar(){
   return `<div class="card" style="padding:10px 12px;margin-bottom:10px;border-color:${SEARCH_ON?'rgba(34,211,238,.35)':'var(--border)'}">
     <div style="display:flex;align-items:center;gap:9px">
@@ -1190,7 +1105,6 @@ function searchToggleBar(){
     </div>
   </div>`;
 }
-function setAutoOps(){}
 function stageReport(type, agent, title, html, summary, extra){ STAGED = Object.assign({type, agent, title, html, summary}, extra||{}); }
 function saveBar(label){
   return `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
@@ -1278,21 +1192,6 @@ function saveStaged(btn){
   if(!studioType) rerenderSection(sec);
   renderTabs();
 }
-function markRead(id){ const r=REPORTS.find(x=>x.id===id); if(r&&!r.read){r.read=true;r.read_at=Date.now();persistReports();} }
-function toggleReport(id){
-  const r=REPORTS.find(x=>x.id===id); if(!r) return;
-  markRead(id);
-  STATE.openReport = (STATE.openReport===id)?null:id;
-  renderAll();
-}
-function deleteReport(id){
-  REPORTS = REPORTS.filter(x=>x.id!==id);
-  persistReports(); renderAll();
-}
-function clearAllReports(){
-  if(REPORTS.length===0) return;
-  if(confirm("저장된 보고를 모두 삭제할까요?")){ REPORTS=[]; persistReports(); renderAll(); }
-}
 
 const REPORT_META = {
   briefing:{icon:"🗂️", color:"var(--gold)", label:"아침 브리핑"},
@@ -1314,31 +1213,6 @@ const REPORT_META = {
   family:  {icon:"🧺",  color:"#4ade80",       label:"가족 추천"},
 };
 
-function renderBrief(){
-  const today = new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'});
-  let html = `<div style="padding:14px 14px 8px">
-    <h2>🌅 브리핑룸</h2>
-    <div class="pg-sub">${today} · ARIA 맞춤 브리핑 · 만 ${ageNow()}세 · 은퇴까지 ${yearsToRetire()}년</div>
-  </div>
-  <div style="padding:0 14px">
-
-  <div style="background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(245,200,66,.02));border:1px solid rgba(245,200,66,.3);border-radius:13px;padding:15px;margin-bottom:12px">
-    <div style="display:flex;align-items:center;gap:11px;margin-bottom:10px">
-      <div style="width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f5c84255,#f5c84211);border:2px solid #f5c84266;display:flex;align-items:center;justify-content:center;font-size:20px">🌅</div>
-      <div style="flex:1">
-        <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--gold)">오늘의 브리핑 · ARIA</div>
-        <div style="font-size:11px;color:var(--sub)">시간·날씨·일정·은퇴 목표 반영</div>
-      </div>
-    </div>
-    <button class="btn-gold" onclick="genBriefing()">🌅 오늘 브리핑 생성</button>
-    <div id="briefResult" style="margin-top:10px"></div>
-  </div>
-
-  <div id="brief-saved">${savedListHTML("brief")}</div>
-  </div>`;
-  return html;
-}
-function setReportFilter(t){ STATE.reportFilter=t; STATE.openReport=null; renderContent(); }
 
 async function genBriefing(){
   const box=document.getElementById("briefResult");
@@ -1446,10 +1320,6 @@ function ordinal(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%
 function copyText(id, btn){
   const el=document.getElementById(id); if(!el)return;
   const txt=el.getAttribute('data-copy')||el.textContent;
-  navigator.clipboard.writeText(txt).then(()=>{ if(btn){const o=btn.textContent;btn.textContent="✓ 복사됨";setTimeout(()=>btn.textContent=o,1500);} })
-    .catch(()=>{ showErr("복사 실패 — 길게 눌러 직접 복사하세요"); });
-}
-function copyStr(btn, txt){
   navigator.clipboard.writeText(txt).then(()=>{ if(btn){const o=btn.textContent;btn.textContent="✓ 복사됨";setTimeout(()=>btn.textContent=o,1500);} })
     .catch(()=>{ showErr("복사 실패 — 길게 눌러 직접 복사하세요"); });
 }
@@ -2047,19 +1917,6 @@ function renderShortsPackage(p,opt){
   if(typeof renderTabs==='function') renderTabs();
   return h;
 }
-function produceFromSaved(id){
-  const r=STUDIO_ITEMS.find(x=>x.id===id); if(!r)return;
-  STATE.studioTab="draft"; switchStudio("draft");
-  // pass the FULL stored draft (title + hook + sections) so the Short is built from the real story
-  const payload = r.draft && (r.draft.sections||[]).length
-    ? r.draft
-    : {title:(r.title||"").replace(/^💡\s*/,""), hook:r.summary||""};
-  setTimeout(()=>approveAndProduce(payload), 60);
-}
-function reopenShorts(id){
-  const r=STUDIO_ITEMS.find(x=>x.id===id); if(!r||!r.pkg)return;
-  LAST_SHORTS=r.pkg;
-}
 
 // Each function area maps to responsible agents. Status: idle | ok | fail
 const OPS_AREAS = {
@@ -2080,30 +1937,11 @@ function recordHealth(areaKey, ok, detail){
   persistHealth();
   if(typeof renderTabs==='function') renderTabs();
 }
-function areaStatus(key){ return (HEALTH[key]&&HEALTH[key].status)||"idle"; }
-function agentOps(agentId){
-  // find areas this agent is responsible for; worst status wins (fail>idle>ok for attention)
-  let found=null, hasFail=false, hasOk=false;
-  Object.keys(OPS_AREAS).forEach(k=>{
-    if(OPS_AREAS[k].agents.includes(agentId)){ found=true; const s=areaStatus(k); if(s==="fail")hasFail=true; if(s==="ok")hasOk=true; }
-  });
-  if(!found) return "support";        // no direct function (support role)
-  if(hasFail) return "fail";
-  if(hasOk) return "ok";
-  return "idle";
-}
-const OPS_STATUS_META = {
-  ok:     {dot:"#2fe8a0", label:"작동 정상", icon:"🟢"},
-  fail:   {dot:"#f87090", label:"점검 필요", icon:"🔴"},
-  idle:   {dot:"#6888a8", label:"대기 중",   icon:"⚪"},
-  support:{dot:"#48c8f0", label:"지원 역할", icon:"🔵"},
-};
 
 // ═══════════════════════════════════
 //  CONTENT STUDIO — ideas · drafts · shorts · upload stats · meetings
 // ═══════════════════════════════════
 let VIDEOS = (function(){ try{return JSON.parse(localStorage.getItem('histara_videos')||'[]')}catch(e){return []} })();
-function persistVideos(){ try{localStorage.setItem('histara_videos', JSON.stringify(VIDEOS.slice(0,60)))}catch(e){} }
 function lastIdeaDate(){ try{return localStorage.getItem('histara_idea_date')||""}catch(e){return ""} }
 
 // ── v13 콘텐츠 스튜디오: 버튼 하나 → 오늘의 사연 → 쇼츠(Mint 파일)까지 자동. 만든 쇼츠만 보기 좋게 나열 ──
@@ -2335,10 +2173,6 @@ function _perfRows(){
     return Object.assign({},x,{no:p.no||"", topic:x.kind==="song"?"노래":p.fmt?("실험 "+p.fmt):p.topic==="wisdom"?"지혜":"부모", mood:(p.music&&p.music.mood)||"",
       title:x.title||p.title||"", lr:(x.views&&x.likes!=null)?x.likes/x.views*100:null}); })};
 }
-function _spark(h){ h=(h||[]).filter(v=>typeof v==="number"); if(h.length<2) return "";
-  const W=64,H=18,mx=Math.max(...h),mn=Math.min(...h),sp=(mx-mn)||1;
-  const pts=h.map((v,i)=>`${(i/(h.length-1)*W).toFixed(1)},${(H-2-(v-mn)/sp*(H-4)).toFixed(1)}`).join(" ");
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="조회 추이" style="vertical-align:middle"><polyline points="${pts}" fill="none" stroke="var(--mint)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`; }
 function _avg(a){ a=a.filter(v=>typeof v==="number"); return a.length?a.reduce((t,v)=>t+v,0)/a.length:null; }
 function perfBoard(){   // v15.77 채널마다 종합 숫자만 (운영자 12/18 '영상별 표는 콘텐츠 스튜디오로 · 채널 성과는 종합 표만 · 블로그 제외')
   const {st,rows}=_perfRows();
@@ -2559,19 +2393,7 @@ async function noticeCopy(id,btn){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(
   if(btn){ btn.textContent=ok?"✓ 복사됨":"복사 안 됨 — 길게 눌러 복사"; setTimeout(()=>{ btn.textContent="📋 글 복사"; },2500); } }
 function noticeDone(id){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(!it) return; it.done=true; it.read=true; it.read_at=Date.now(); it.upd=Date.now(); it.done_at=new Date().toISOString(); persistStudio(); switchStudio(); }
 // 📝 글 한 줄 (v13.8) — Mint가 같은 사연으로 쓴 블로그 글. 본문은 Mint·Blogger에만 있음
-function _essSched(e){ if(!e) return null; const iso=e.status==="예약"?(e.at||e.scheduled):(!e.status&&!e.posted?e.scheduled:null); const d=iso?new Date(iso):null; return d&&!isNaN(d)?d:null; }
-function _essayLine(r){ const e=r.essay; if(!e) return "";
-  if(e.ok===false) return `<div style="font-size:11px;color:var(--gold);margin-top:5px;line-height:1.5">📝 글은 이번에 못 만들었어요: ${esc(e.msg||"")}</div>`;
-  const cm=typeof e.comments==="number"?` · 💬 ${e.comments}`:"";
-  if(e.posted||e.status==="공개") return `<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">📝 글 「${esc(e.title||"")}」 · <b style="color:var(--mint)">블로그에 공개됨</b>${e.at?` ${_mdh(e.at)}`:""}${cm}${e.url?` · <a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:var(--sky)">보기</a>`:""}${e.book?` · 📚 ${esc(e.book)}`:""}</div>`;
-  const sd=_essSched(e);
-  if(sd) return `<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">📝 글 「${esc(e.title||"")}」${e.chars?` ${esc(String(e.chars))}자`:""} · ⏰ <b style="color:var(--sky)">${_mdh(sd.toISOString())} 공개 예약</b> — 그 전에 Blogger에서 읽고 고칠 수 있어요</div>`;
-  return `<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">📝 글 「${esc(e.title||"")}」${e.chars?` ${esc(String(e.chars))}자`:""} · ${e.edit?'Blogger에 <b>임시저장</b> — 읽어 보고 게시해 주세요':'Mint에 저장됨 (Blogger 연결 전)'}${e.book?` · 📚 ${esc(e.book)}`:""}</div>`; }
 // 📊 조회 한 줄 (v14.0) — Mint가 하루 한 번 YouTube에서 읽어 붙임 (시청 %는 YouTube 분석 권한이 있을 때만)
-function _statsLine(r){ const s=r.stats; if(!s) return "";
-  const f=n=>typeof n==="number"?n.toLocaleString("ko-KR"):"–";
-  const d=s.at?new Date(s.at):null; const when=d&&!isNaN(d)?`${d.getMonth()+1}/${d.getDate()} 기준`:"";
-  return `<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">📊 👁 <b style="color:var(--text)">${f(s.views)}</b> · 👍 ${f(s.likes)} · 💬 ${f(s.comments)}${typeof s.avp==="number"?` · 시청 <b style="color:var(--text)">${Math.round(s.avp)}%</b>`:""}${s.privacy&&s.privacy!=="public"?" · 아직 비공개":""}${when?` <span style="color:var(--muted)">· ${when}</span>`:""}</div>`; }
 // 최근 성과를 다음 사연 고를 때 참고만 (공개 4편 이상, 올린 지 2일 넘은 것만 — 숫자가 자리 잡은 뒤)
 function recentPerformanceHint(){ const base=_recentPerfBase(); const R=(typeof window!=="undefined"&&window.MINT_RULES)||"";
   return base+(R?`
@@ -2596,57 +2418,7 @@ Lean toward what the best share (relationship, kind of object, type of twist, mo
 function _pubAt(r){ const t=r&&r.yt&&r.yt.publish_at?new Date(r.yt.publish_at):null; return t&&!isNaN(t)&&t.getTime()>Date.now()?t:null; }
 function _pubTxt(t){ const k=new Date(t.toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
   return `한국 ${k.getMonth()+1}/${k.getDate()} ${k.getHours()}시 (여기 ${t.getMonth()+1}/${t.getDate()} ${t.toLocaleTimeString("ko-KR",{hour:"numeric",minute:"2-digit"})})`; }
-function shortsCard(r){
-  const p=r.pkg||{}; const open=STATE.openStudio===r.id;
-  const cuts=(p.mint&&p.mint.cuts)||[]; const sec=Math.round(cuts.reduce((s,c)=>s+(Number(c.sec)||0),0));   // v15.59 133.37199999초 → 133초
-  const mood=(p.music&&p.music.mood)||"";
-  const ttl=(p.publish&&p.publish.title)||(r.polish&&r.polish.title)||p.title||   /* v15.59 YouTube에 실제로 올라간 제목 먼저 (예전: 사연 이름) */String(r.title||"").replace(/^\d+\w*\s*Shorts\s*·\s*/,"");
-  const pol=r.polish;
-  const fail=r.auto&&r.auto.ok===false;
-  const pa=_pubAt(r);
-  const state=fail?["⚠️ 자동 제작 실패","var(--danger)"]:r.up?["✅ 올림","var(--mint)"]:(r.yt?(pa?[`⏰ 공개 예약 · ${_pubTxt(pa)}`,"var(--gold)"]:["👀 비공개로 올라감 · 확인 후 공개","var(--gold)"]):(r.got?["⬆️ 올릴 차례","var(--gold)"]:["🎬 만들 차례","var(--rose)"]));
-  return `<div class="card" style="padding:12px;margin-bottom:9px;border-left:3px solid ${state[1]}">
-    <div style="display:flex;gap:9px;align-items:flex-start">
-      <div style="flex-shrink:0;text-align:center;min-width:38px">
-        <div style="font-size:15px;font-weight:800;color:${state[1]}">#${p.no||"·"}</div>
-        <div style="font-size:11px;color:var(--sub)">${esc(p.dstr?p.dstr.slice(5).replace("-","/"):(r.ts||"").slice(0,6))}</div>
-      </div>
-      <div style="flex:1;min-width:0;cursor:pointer" onclick="toggleStudioItem(${r.id})">
-        <div style="font-size:12px;font-weight:700;line-height:1.35">${esc(ttl)}</div>
-        ${p.twist?`<div style="font-size:11px;color:var(--sub);margin-top:3px;line-height:1.45;${open?'':'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}">🔄 ${esc(p.twist)}</div>`:""}
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px">
-          <span style="font-size:11px;font-weight:800;color:${state[1]};background:${state[1]}1a;border-radius:6px;padding:2px 7px">${state[0]}</span>
-          ${cuts.length?`<span style="font-size:11px;color:var(--sub);background:var(--deep);border-radius:6px;padding:2px 7px">컷 ${cuts.length} · ${sec}초</span>`:""}
-          ${mood?`<span style="font-size:11px;color:#c878ff;background:rgba(200,120,255,.1);border-radius:6px;padding:2px 7px">🎵 ${esc(mood)}</span>`:""}
-          ${r.auto?`<span style="font-size:11px;color:var(--cyan);background:rgba(80,200,255,.1);border-radius:6px;padding:2px 7px">🤖 Mint 자동</span>`:""}
-          ${pol?`<span title="첫 자막(훅) 점수 · 다듬기 전→후" style="font-size:11px;color:${pol.weak?'var(--gold)':'var(--mint)'};background:var(--deep);border-radius:6px;padding:2px 7px">🎣 훅 ${pol.hook_before!=null&&pol.hook_before!==pol.hook_score?pol.hook_before+"→":""}${pol.hook_score}</span>`:""}
-          ${r.stats&&r.stats.ret?`<span title="첫 3초 뒤 남은 비율 · 가장 큰 이탈 지점" style="font-size:11px;color:var(--sub);background:var(--deep);border-radius:6px;padding:2px 7px">⏱ 훅 유지 ${Math.round(r.stats.ret.hook*100)}% · 이탈 ${r.stats.ret.drop_s}초</span>`:""}
-        </div>
-        ${pol&&open?`<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.55">🎣 첫 자막: “${esc(pol.hook||"")}”${pol.formula?` (${esc(pol.formula)})`:""}${pol.weak?` · <span style="color:var(--gold)">약함 — ${esc(pol.fix||"")}</span>`:""}<br>🔎 노릴 검색어: ${esc((pol.queries||[]).join(" · "))}</div>`:""}
-        ${fail?`<div style="font-size:11px;color:var(--danger);margin-top:5px;line-height:1.5">${esc(r.auto.step||"")} 단계에서 멈춤: ${esc(r.auto.msg||"")}</div>${_todoList((r.auto.todo&&r.auto.todo.length)?r.auto.todo:["Mint에서 터미널 열기 (Ctrl+Alt+T)","python3 ~/hajuna/auto/run.py --now 로 다시"])}`:""}
-        ${_statsLine(r)}
-        ${_essayLine(r)}
-        ${r.yt&&!r.up?(pa?`<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">Mint가 <b>${_pubTxt(pa)}</b>에 공개되게 예약했어요. 그 전에 YouTube Studio에서 한 번 보고, 아니다 싶으면 공개 설정을 <b>비공개</b>로 바꿔 예약을 지우세요. 고정 댓글은 공개 후에.</div>`
-           :`<div style="font-size:11px;color:var(--sub);margin-top:5px;line-height:1.5">YouTube Studio에서 한 번 보고 <b>공개</b>로 바꿔 주세요 — 권장 시간 <b>한국 오후 6시</b>(${_kstLocal(18)}). 고정 댓글은 공개 후에.</div>`):""}
-      </div>
-      <span onclick="toggleStudioItem(${r.id})" style="color:var(--muted);font-size:11px;cursor:pointer">${open?'▲':'▼'}</span>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
-      ${r.yt?`<a class="pill" style="font-size:11px;color:var(--gold);text-decoration:none" href="${esc(r.yt.studio||'')}" target="_blank" rel="noopener">▶️ YouTube Studio에서 보기·공개</a>`
-           :(r.pkg?`<button class="pill" style="font-size:11px;color:var(--cyan)" onclick="shortsGet(${r.id},this)">⬇️ Mint 파일</button>`:"")}
-      ${r.essay&&r.essay.edit&&!(r.essay.posted||r.essay.status==="공개")?`<a class="pill" style="font-size:11px;color:var(--lime);text-decoration:none" href="${esc(r.essay.edit)}" target="_blank" rel="noopener">${_essSched(r.essay)?'📝 예약된 글 읽고 고치기':'📝 Blogger에서 읽고 게시'}</a>`:""}
-      <button class="pill" style="font-size:11px;${r.up?'color:var(--mint)':''}" onclick="shortsMark(${r.id},'up')">${r.up?'✅ 올림 취소':(r.yt?'✅ 공개했어요':'✅ 올렸어요')}</button>
-      <button class="pill" style="font-size:11px;color:var(--rose);margin-left:auto" onclick="confirmDelStudio(${r.id})">🗑</button>
-    </div>
-    ${open?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${r.html||""}</div>`:""}
-  </div>`;
-}
 // 한국 시각 h시가 이 기기에서는 몇 시인지 (예: "뉴욕 오전 5:00")
-function _kstLocal(h){ try{ const now=new Date(); const k=new Date(now.toLocaleString('en-US',{timeZone:'Asia/Seoul'}));
-  const d=new Date(now.getTime()+((h-k.getHours())*60-k.getMinutes())*60000);
-  return '이 기기 시각 '+d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
-function shortsGet(id,btn){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(!it||!it.pkg) return; LAST_SHORTS=it.pkg; downloadMintStory(btn); it.got=true; it.read=true; it.read_at=Date.now(); it.upd=Date.now(); persistStudio(); setTimeout(switchStudio,1600); }
-function shortsMark(id,k){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(!it) return; it[k]=!it[k]; it.upd=Date.now(); if(k==="up"&&it.up) it.got=true; if(!it.read){ it.read=true; it.read_at=Date.now(); } persistStudio(); switchStudio(); }
 
 // 📝 v13.8 글 초안 — 쇼츠와 같은 사연을 블로그 글로 더 깊게. Mint 자동 제작이 부르고, 본문은 Mint(~/hajuna/글)에만 저장 (Histara에는 제목·링크만)
 const ESSAY_TAGS=["제목","요약","본문","질문","출처","태그"];
@@ -2845,83 +2617,6 @@ JSON: {"ok":true,"problems":[""],"design":{},"story":""}`);
 }
 
 // 💡 1일 1회 아이디어
-function studioIdeaPanel(){
-  const doneToday = lastIdeaDate()===todayKey();
-  return `
-  <div class="card" style="border-color:rgba(168,217,106,.3);margin-bottom:12px">
-    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-      <span style="font-size:18px">💡</span>
-      <div style="flex:1"><div style="font-size:12px;font-weight:700;color:var(--lime)">오늘의 콘텐츠 아이디어 · Sol·NOVA</div>
-      <div style="font-size:11px;color:var(--sub)">하루 한 번 · 구독자 공감 포인트 중심</div></div>
-    </div>
-    <div style="font-size:11px;color:var(--sub);line-height:1.6;margin-bottom:10px">
-      ${doneToday?"오늘 아이디어는 이미 받았어요. 내일 새 아이디어로 만나요 🌱 (다시 받고 싶으면 아래 버튼)":"하루 한 번, 신선한 아이디어를 받아 초안으로 발전시켜 보세요."}
-    </div>
-    <button class="btn-gold" style="background:var(--lime);color:#10151f" onclick="genIdea()">${doneToday?'🔄 오늘 아이디어 다시 받기':'💡 오늘의 아이디어 받기'}</button>
-    <div id="ideaResult" style="margin-top:10px"></div>
-  </div>
-
-  <!-- v15.55 예전 "내 채널 실측 전략 (12편 분석)" 카드 지움: 반전 필수·40~70대·한국 저녁 8~10시 예약 등 지금은 바뀐 규칙 (운영자 11/18 — 지운 흔적이 새 결과에 영향 주지 않게). 현행 규칙은 Mint 프로토콜 장부. -->`;
-}
-function studioSavedList(){
-  if(!STUDIO_ITEMS.length) return `<div style="font-size:11px;color:var(--muted);text-align:center;padding:6px">아이디어·초안·전자책·쇼츠·성과분석이 여기 종류별로 저장돼요.</div>`;
-  const groups=[
-    {key:"idea",  label:"💡 아이디어", types:["idea"]},
-    {key:"draft", label:"✍️ 초안", types:["draft","content"]},
-    {key:"ebook", label:"📖 전자책", types:["ebook"]},
-    {key:"shorts",label:"🎬 제작한 쇼츠", types:["shorts"]},
-    {key:"stats", label:"📊 채널 성과 분석", types:["stats"]},
-  ];
-  let h="";
-  groups.forEach(g=>{
-    const items=STUDIO_ITEMS.filter(x=>g.types.includes(x.type));
-    const nu=items.filter(x=>!x.read).length;
-    const key="studio:"+g.key; const isOpen=groupOpen(key,nu>0);
-    h+=`<div onclick="toggleStudioGroup('${key}')" style="display:flex;align-items:center;gap:6px;margin-top:12px;cursor:pointer;background:var(--deep);border:1px solid var(--border);border-radius:8px;padding:8px 10px">
-      <span style="font-size:11px;color:var(--muted)">${isOpen?'▼':'▶'}</span>
-      <span style="font-size:11px;font-weight:800;color:var(--mint)">${g.label}</span>
-      <span style="color:var(--muted);font-weight:400;font-size:11px">(${items.length})</span>
-      ${nu>0?`<span style="background:var(--mint);color:#10151f;font-size:11px;font-weight:800;border-radius:10px;padding:1px 7px">NEW ${nu}</span>`:''}
-      <span style="flex:1"></span>
-      ${(isOpen||!items.length)?'':`<span style="font-size:11px;color:var(--muted)">탭하면 펼쳐져요</span>`}
-    </div>`;
-    if(!isOpen) return;
-    if(!items.length){ h+=`<div style="font-size:11px;color:var(--muted);padding:6px 2px">아직 없어요.</div>`; return; }
-    items.forEach(r=>h+=studioItemCard(r));
-  });
-  return h;
-}
-function studioItemCard(r){
-  const m=REPORT_META[r.type]||{icon:"📄",color:"var(--sub)",label:"보고"}; const open=STATE.openStudio===r.id;
-  return `<div class="card" style="padding:11px;margin-bottom:8px;border-left:3px solid ${m.color}${r.read?'':';box-shadow:0 0 0 1px '+m.color+'55'}">
-      <div onclick="toggleStudioItem(${r.id})" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
-        <span style="font-size:15px;flex-shrink:0">${m.icon}</span>
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:11px;font-weight:700;line-height:1.3;flex:1;min-width:0">${esc(r.title)}</span>
-            ${r.read?'':`<span style="background:${m.color};color:#10151f;font-size:11px;font-weight:800;border-radius:9px;padding:1px 6px;flex-shrink:0">● NEW</span>`}
-          </div>
-          <div style="display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap">
-            <span style="font-size:11px;background:${m.color}1f;color:${m.color};border-radius:6px;padding:2px 7px;font-weight:700">🕒 ${esc(r.ts)}</span>
-            <span style="font-size:11px;color:var(--sub)">${esc(r.agent||"")}</span>
-            ${r.rev&&r.rev>1?`<span style="font-size:11px;color:var(--sky)">rev.${r.rev}</span>`:''}
-            <span style="font-size:11px;color:var(--gold)">🔎 감수완료</span>
-          </div>
-          ${!open&&r.summary?`<div style="font-size:11px;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.summary)}</div>`:""}
-        </div>
-        <button onclick="event.stopPropagation();confirmDelStudio(${r.id})" title="삭제" style="background:rgba(248,112,144,.1);color:var(--rose);border:1px solid rgba(248,112,144,.3);font-size:11px;border-radius:7px;padding:4px 8px;cursor:pointer;flex-shrink:0">🗑</button>
-        <span style="color:var(--muted);font-size:11px;flex-shrink:0">${open?'▲':'▼'}</span>
-      </div>
-      ${open?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${r.html}
-        <div style="margin-top:9px;display:flex;gap:7px;justify-content:flex-end;flex-wrap:wrap">
-          ${(r.type==='draft'||r.type==='content')?`<button onclick="produceFromSaved(${r.id})" style="background:rgba(239,141,163,.14);color:var(--rose);border:1px solid rgba(239,141,163,.4);font-size:11px;border-radius:7px;padding:5px 11px;cursor:pointer">🎬 쇼츠 제작</button>`:''}
-          ${r.type==='shorts'&&r.pkg?`<button onclick="(function(b){const it=STUDIO_ITEMS.find(x=>x.id===${r.id});if(it&&it.pkg){LAST_SHORTS=it.pkg;downloadMintStory(b);}})(this)" style="background:rgba(80,200,255,.12);color:var(--cyan);border:1px solid rgba(80,200,255,.4);font-size:11px;border-radius:7px;padding:5px 11px;cursor:pointer">🎞️ Mint 파일</button>`:''}
-          <button onclick="exportReportPDF2('studio',${r.id})" style="background:rgba(72,200,240,.12);color:var(--sky);border:1px solid rgba(72,200,240,.35);font-size:11px;border-radius:7px;padding:5px 11px;cursor:pointer">📄 PDF</button>
-          <button onclick="confirmDelStudio(${r.id})" style="background:rgba(248,112,144,.1);color:var(--rose);border:1px solid rgba(248,112,144,.3);font-size:11px;border-radius:7px;padding:5px 11px;cursor:pointer">🗑 삭제</button>
-        </div></div>`:""}
-    </div>`;
-}
-function confirmDelStudio(id){ const r=STUDIO_ITEMS.find(x=>x.id===id); const t=r?r.title:""; if(confirm(`이 항목을 삭제할까요?\n\n"${t}"\n\n삭제하면 되돌릴 수 없어요.`)){ delStudioItem(id); } }
 function exportReportPDF2(src, id){
   const arr = src==='studio'?STUDIO_ITEMS:REPORTS;
   const r=arr.find(x=>x.id===id); if(!r)return;
@@ -2963,111 +2658,10 @@ Respond in Korean; keep platform/tool terms in English. Return ONLY JSON.`;
 }
 
 // ✍️ 초안 (스튜디오 안에서 진행)
-function studioDraftPanel(){
-  const seed = STATE.studioDraftSeed||"";
-  return `
-  <div class="card" style="border-color:rgba(248,112,144,.3);margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;color:var(--rose);margin-bottom:8px">✍️ 블로그/영상 초안 작성 · NOVA</div>
-    <input id="draftInput" value="${esc(seed)}" placeholder="주제·감정·상황을 입력 (예: 지쳐도 괜찮아)" style="margin-bottom:8px" onkeydown="if(event.key==='Enter')genDraft()">
-    <div style="margin-bottom:8px">
-      ${(function(){const pool=["지쳐도 괜찮아","혼자인 것 같을 때","작은 것에 감사","오래된 물건 하나","새벽에 깨어","다 큰 아이를 보며","부모님의 손","오늘을 버티는 이유","놓아준다는 것","계절이 바뀔 때","실패한 뒤에","조용한 저녁","젊은 나에게","이름 없는 하루","용서라는 것"];const shuffled=pool.slice().sort(()=>Math.random()-0.5).slice(0,5);return shuffled.map(q=>`<span class="pill" onclick="document.getElementById('draftInput').value='${q}';genDraft()">${q}</span>`).join("");})()}
-    </div>
-    <button class="btn-gold" style="background:var(--rose)" onclick="genDraft()">✍️ 블로그 초안 작성</button>
-    <div id="draftResult" style="margin-top:10px"></div>
-  </div>`;
-}
 
 // 🎬 쇼츠 + 업로드 등록
-function studioShortsPanel(){
-  let h=`<div class="card" style="border-color:rgba(248,112,144,.3);margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;color:var(--rose);margin-bottom:6px">🎬 쇼츠 제작</div>
-    <div style="font-size:11px;color:var(--sub);line-height:1.6">아이디어 → 초안 → <b>"✅ 승인 → 쇼츠 제작"</b>을 누르면 나레이션 자막·배경음악이 들어간 <b>Mint 자동 영상 파일</b>이 만들어져요. Mint에서 <code>bash ~/hajuna/make.sh</code> 한 줄이면 영상·업로드 정보까지 끝. 올린 영상은 아래에 등록해 조회수를 추적하세요.</div>
-    <button class="btn-gold" style="margin-top:9px;background:var(--rose)" onclick="switchStudio('draft')">✍️ 초안부터 시작 →</button>
-  </div>`;
-  // registered videos
-  h+=`<div class="lbl" style="color:var(--sky)">🎥 내 영상 (${VIDEOS.length})</div>`;
-  h+=`<button class="btn-gold" style="background:var(--sky);margin-bottom:10px" onclick="addVideoPrompt()">➕ 영상 등록</button>`;
-  if(VIDEOS.length===0){ h+=`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 등록된 영상이 없어요.<br>쇼츠를 만들어 유튜브에 올린 뒤 "영상 등록"으로 추적을 시작하세요.</div>`; }
-  else { VIDEOS.forEach(v=>h+=videoCard(v)); }
-  return h;
-}
-function videoCard(v){
-  const up = v.uploaded;
-  return `<div class="card" style="padding:12px;margin-bottom:9px;border-left:3px solid ${up?'var(--mint)':'var(--muted)'}">
-    <div style="display:flex;align-items:center;gap:8px">
-      <span style="font-size:16px">${up?'✅':'🎬'}</span>
-      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700">${esc(v.title)}</div>
-      <div style="font-size:11px;color:var(--sub)">${v.no?ordinal(v.no)+' Shorts · ':''}${up?'업로드됨':'제작완료(미업로드)'} · ${v.ts||''}</div></div>
-      ${up&&v.views!=null?`<div style="text-align:right"><div style="font-size:15px;font-weight:800;color:var(--mint)">${Number(v.views).toLocaleString()}</div><div style="font-size:11px;color:var(--sub)">views</div></div>`:''}
-    </div>
-    ${v.url?`<a href="${esc(v.url)}" target="_blank" style="font-size:11px;color:var(--sky);word-break:break-all;display:block;margin-top:6px">▶ ${esc(v.url)}</a>`:''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
-      ${up?'':`<button onclick="markUploaded('${v.id}')" style="background:rgba(91,214,166,.14);color:var(--mint);border:1px solid rgba(91,214,166,.4);border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer">✅ 업로드 확인</button>`}
-      <button onclick="ytSearch('${encodeURIComponent(v.title)}')" style="background:rgba(72,200,240,.12);color:var(--sky);border:1px solid rgba(72,200,240,.35);border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer">🔎 유튜브에서 검색</button>
-      <button onclick="editStats('${v.id}')" style="background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.35);border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer">📊 통계 입력</button>
-      <button onclick="delVideo('${v.id}')" style="background:rgba(248,112,144,.1);color:var(--rose);border:1px solid rgba(248,112,144,.3);border-radius:7px;font-size:11px;padding:5px 10px;cursor:pointer">🗑</button>
-    </div>
-    ${v.demo?`<div style="margin-top:9px;padding:8px 10px;background:rgba(72,200,240,.06);border-radius:8px;font-size:11px;line-height:1.7">
-      <b style="color:var(--sky);font-size:11px">시청자 통계</b><br>
-      ${v.demo.age?`👥 연령: ${esc(v.demo.age)}<br>`:''}${v.demo.country?`🌍 국가: ${esc(v.demo.country)}<br>`:''}${v.demo.interest?`💗 관심도: ${esc(v.demo.interest)}`:''}
-    </div>`:''}
-  </div>`;
-}
-function addVideoPrompt(){
-  const t=prompt("등록할 영상 제목을 입력하세요:");
-  if(!t)return;
-  VIDEOS.unshift({id:String(Date.now()), title:t.trim(), no:(parseInt(localStorage.getItem('histara_shorts_no')||'0',10)||null), uploaded:false, ts:new Date().toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'})});
-  persistVideos(); switchStudio('shorts');
-}
-function markUploaded(id){
-  const v=VIDEOS.find(x=>x.id===id); if(!v)return;
-  const url=prompt("유튜브 영상 URL을 붙여넣으세요 (없으면 비워두기):","");
-  v.uploaded=true; if(url) v.url=url.trim();
-  v.ts=new Date().toLocaleDateString('ko-KR',{month:'2-digit',day:'2-digit'});
-  persistVideos(); switchStudio('shorts');
-}
-function ytSearch(q){ window.open("https://www.youtube.com/results?search_query="+q, "_blank"); }
-function editStats(id){
-  const v=VIDEOS.find(x=>x.id===id); if(!v)return;
-  const views=prompt("조회수 (숫자만, YouTube Studio에서 확인):", v.views!=null?v.views:"");
-  if(views!==null && views!=="") v.views=parseInt(String(views).replace(/[^0-9]/g,''),10)||0;
-  const age=prompt("주요 시청자 연령대 (예: 25-34 45%):", v.demo&&v.demo.age||"");
-  const country=prompt("주요 국가 (예: 🇺🇸 40%, 🇰🇷 30%):", v.demo&&v.demo.country||"");
-  const interest=prompt("관심도/참여 (예: 평균 시청 28s, 좋아요율 6%):", v.demo&&v.demo.interest||"");
-  v.demo={age:age||"",country:country||"",interest:interest||""};
-  persistVideos(); switchStudio('shorts');
-}
-function delVideo(id){ VIDEOS=VIDEOS.filter(x=>x.id!==id); persistVideos(); switchStudio('shorts'); }
 
 // 📊 통계 → 보고 + 회의 반영
-function studioStatsPanel(){
-  const uploaded=VIDEOS.filter(v=>v.uploaded);
-  const withViews=uploaded.filter(v=>v.views!=null);
-  const totalViews=withViews.reduce((s,v)=>s+(v.views||0),0);
-  let h=`<div class="card" style="margin-bottom:12px">
-    <div style="font-size:12px;font-weight:700;color:var(--sky);margin-bottom:8px">📊 채널 현황</div>
-    <div style="display:flex;gap:8px;text-align:center">
-      <div style="flex:1;background:var(--deep);border-radius:9px;padding:10px"><div style="font-size:18px;font-weight:800;color:var(--rose)">${VIDEOS.length}</div><div style="font-size:11px;color:var(--sub)">제작 영상</div></div>
-      <div style="flex:1;background:var(--deep);border-radius:9px;padding:10px"><div style="font-size:18px;font-weight:800;color:var(--mint)">${uploaded.length}</div><div style="font-size:11px;color:var(--sub)">업로드됨</div></div>
-      <div style="flex:1;background:var(--deep);border-radius:9px;padding:10px"><div style="font-size:18px;font-weight:800;color:var(--sky)">${totalViews.toLocaleString()}</div><div style="font-size:11px;color:var(--sub)">총 조회수</div></div>
-    </div>
-  </div>`;
-  h+=`<div style="font-size:11px;color:var(--sub);line-height:1.6;margin-bottom:10px;padding:0 2px">
-    💡 통계는 <b>YouTube Studio</b>(youtube.com/analytics)에서 확인해 쇼츠 탭의 "📊 통계 입력"으로 넣으면, 여기서 종합·분석돼요. 앱이 자동 수집은 못 해요(서버·YouTube API 필요).
-  </div>`;
-  if(withViews.length===0){
-    h+=`<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:11px">아직 통계가 입력된 영상이 없어요.<br>🎬 쇼츠·업로드 탭에서 업로드를 확인하고 통계를 입력하세요.</div>`;
-  } else {
-    h+=`<div class="lbl" style="color:var(--sky)">영상별 성과</div>`;
-    withViews.forEach(v=>{ h+=`<div class="card" style="padding:10px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;font-weight:700">${esc(v.title)}</span><span style="font-size:13px;font-weight:800;color:var(--mint)">${Number(v.views).toLocaleString()} views</span></div>
-      ${v.demo&&(v.demo.age||v.demo.country||v.demo.interest)?`<div style="font-size:11px;color:var(--sub);margin-top:4px;line-height:1.6">${v.demo.age?'👥 '+esc(v.demo.age)+'  ':''}${v.demo.country?'🌍 '+esc(v.demo.country)+'  ':''}${v.demo.interest?'💗 '+esc(v.demo.interest):''}</div>`:''}
-    </div>`; });
-    h+=`<button class="btn-gold" style="background:var(--sky);margin-top:6px" onclick="analyzeStats()">📈 통계 분석 보고 + 회의 안건 생성</button>
-    <div id="statsResult" style="margin-top:10px"></div>`;
-  }
-  return h;
-}
 async function analyzeStats(){
   const box=document.getElementById("statsResult"); if(!box)return;
   const uploaded=VIDEOS.filter(v=>v.uploaded && v.views!=null);
@@ -3105,7 +2699,6 @@ async function analyzeStats(){
 // ═══════════════════════════════════
 const MONEY_URL="http://127.0.0.1:8765";
 const INVEST_TYPES=new Set(["invest","macro","sp500","kids"]);   // 투자 보고서 종류 (백업에 함께 담음)
-function _txt(file){ return new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result||"")); r.onerror=()=>no(r.error); r.readAsText(file); }); }
 async function _vaultKey(pass, salt){ const base=await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:250000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]); }
 const _b64e=u=>btoa(String.fromCharCode(...new Uint8Array(u))), _b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -3608,7 +3201,6 @@ function go(tab){STATE.tab=tab;STATE.selectedAgent=null;renderAll();document.get
   if(tab==="advisor"){ if(unreadCount("advisor")>0) STATE.advisorTab="saved"; setTimeout(()=>switchAdvisor(STATE.advisorTab||"ask"),30); }
   if(tab==="family"){ setTimeout(()=>{ try{fillFamilyWeather();}catch(e){} },50); }
 }
-function goBrief(){ go('brief'); setTimeout(()=>{ const b=document.getElementById('briefResult'); if(b){ b.scrollIntoView({behavior:'smooth',block:'center'}); genBriefing(); } }, 80); }
 function renderAll(){renderTabs();renderContent();}
 
 // ═══════════════════════════════════
@@ -3616,12 +3208,10 @@ function renderAll(){renderTabs();renderContent();}
 // ═══════════════════════════════════
 let ENGLISH_ITEMS = (function(){ try{ return JSON.parse(localStorage.getItem('histara_english')||'[]'); }catch(e){ return []; } })();
 function persistEnglish(){ try{localStorage.setItem('histara_english', JSON.stringify(ENGLISH_ITEMS.slice(0,120)))}catch(e){} try{syncPushDebounced();}catch(e){} }
-function learnedWords(){ const s=[]; ENGLISH_ITEMS.forEach(it=>(it.words||[]).forEach(w=>{ if(w.word) s.push(w.word.toLowerCase()); })); return s; }
 // v15.48 운영자 11/15: 날짜·시각은 모두 이 기기의 현지 시간으로 (예전엔 UTC라 뉴욕 저녁 7시면 날짜가 다음 날로 넘어감)
 function localDay(d){ d=d||new Date(); const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; }
 function localMDHM(iso){ const d=new Date(iso); if(!iso||isNaN(d)) return String(iso||"").replace("T"," ").slice(5,16);
   const z=n=>String(n).padStart(2,"0"); return `${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
-function englishDoneToday(){ const d=localDay(); return ENGLISH_ITEMS.some(it=>it.date===d); }
 function renderContent(){
   const c=document.getElementById("content");
   if(["brief","english","team","agents","meetings","recruit","office"].includes(STATE.tab)) STATE.tab="home";   // v12 브리핑룸 · v15.72 영어·팀 폐지
