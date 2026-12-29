@@ -1989,8 +1989,8 @@ async function mintRequest(kind){
   if(!syncConfigured()){ showErr("클라우드 동기화를 먼저 설정해 주세요 (설정 → 동기화)"); return; }
   const topic=((document.getElementById("shortsTopic")||{}).value||"").trim().slice(0,120);
   const wisdom=!!(document.getElementById("wisdomChk")||{}).checked;
-  if(kind==="make" && !confirm(`Mint에서 지금 한 편 만들까요?${topic?`\n주제: ${topic}`:""}${wisdom?"\n🌿 삶의 지혜 편":""}\n\n(이틀마다 자동 제작 날짜는 그대로 · API 비용 한 편)`)) return;
-  if(kind==="skip" && !confirm("다음 자동 제작을 한 번 건너뛸까요? (그 다음 날짜부터 다시 이틀마다)")) return;
+  if(kind==="make" && !confirm(`Mint에서 지금 한 편 만들까요?${topic?`\n주제: ${topic}`:""}${wisdom?"\n🌿 삶의 지혜 편":""}\n\n(정해진 자동 제작 날짜는 그대로 · API 비용 한 편)`)) return;
+  if(kind==="skip" && !confirm("다음 자동 제작을 한 번 건너뛸까요? (그다음 정해진 날부터 다시)")) return;
   let no="";
   if(kind==="update" && !confirm("Mint를 새 버전으로 업데이트할까요?\n(Mint가 5분 안에 받아 업데이트하고 자체 점검까지 해요 · 만드는 중이면 끝난 뒤에)")) return;
   let cuts="";
@@ -3519,7 +3519,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.81";
+const BUILD_VERSION = "v15.82";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
