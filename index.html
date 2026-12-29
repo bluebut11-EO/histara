@@ -2093,7 +2093,7 @@ function renderStudioBody(){   // v15.74 상태 한 줄 목록 (운영자 12/17 
   const lab=o=>{ const r=o.r||{}, s=o.s;
     if(r.auto&&r.auto.ok===false) return ["⚠️ 제작 실패","var(--danger)"];
     if(s&&s.privacy==="public") return ["✅ 공개","var(--mint)"];
-    const pa=_pubAt(r); if(pa) return [`⏰ 공개 예약 · ${_pubTxt(pa)}`,"var(--gold)"];
+    const pa=_pubAt({yt:{publish_at:s&&s.publish_at}})||_pubAt(r); if(pa) return [`⏰ 공개 예약 · ${_pubTxt(pa)}`,"var(--gold)"];
     if(r.up) return ["✅ 올림","var(--mint)"];
     if(r.yt||s) return ["👀 비공개","var(--gold)"];
     return [r.got?"⬆️ 올릴 차례":"🎬 준비 중","var(--rose)"]; };
@@ -3519,7 +3519,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.82";
+const BUILD_VERSION = "v15.83";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
