@@ -562,7 +562,7 @@ function sectionItems(sec){ return REPORTS.filter(r=>(r.section||TYPE_SECTION[r.
 // v15.3 NEW 규칙: ① 진짜 새로 올라온 것(14일 안) ② 아직 안 본 것 ③ 화면에 실제로 보이는 것만 센다
 const NEW_DAYS=14;
 function _created(x){ const id=Number(x&&x.id); return id>1.5e12&&id<5e12?id:0; }
-function isNew(x){ return !!(x&&!x.read&&!x.done&&_created(x)&&(Date.now()-_created(x))<NEW_DAYS*864e5); }
+function isNew(x){ return !!(x&&!x.read&&!x.done&&!(x.show_at&&new Date(x.show_at)>Date.now())&&_created(x)&&(Date.now()-_created(x))<NEW_DAYS*864e5); }
 function unreadCount(sec){ if(sec==="studio") return shortsItems().filter(isNew).length;   // v15.57 알림은 홈에 있음 → 스튜디오 NEW는 만든 쇼츠만
   return sectionItems(sec).filter(isNew).length; }
 // 14일이 지난 '안 읽음'은 새 글이 아님 → 읽음으로 정리 (동기화로 다른 기기에도)
@@ -2334,7 +2334,9 @@ function protocolCard(){
     <div style="font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.5">지금 적용되는 규칙만 굵게 · 바뀐 기록은 순서와 이유를 남기려고 둠 (Mint가 업데이트될 때 자동으로 바뀜)</div>
     ${wait}${dir}${areas}</details>`;
 }
-function noticeItems(){ return STUDIO_ITEMS.filter(x=>x&&x.type==="notice"&&!x.done); }
+// v15.84 공개 뒤에 할 카드(show_at = 공개 시각)는 그 시각부터 보임 · 나온 때가 새것부터 (운영자 1/1 '올린 날이 아니라 공개된 날 기준으로')
+function _noticeAt(x){ const t=x.show_at?new Date(x.show_at).getTime():NaN; return isNaN(t)?(Number(x.id)||0):t; }
+function noticeItems(){ const now=Date.now(); return STUDIO_ITEMS.filter(x=>x&&x.type==="notice"&&!x.done&&!(x.show_at&&_noticeAt(x)>now)).sort((a,b)=>_noticeAt(b)-_noticeAt(a)); }
 // v15.45 알림 정리 (운영자 11/14 "너무 복잡 — 큰 글씨·큰 아이콘으로 한눈에, 확인하면 정리") — 한 줄 요점 · 자세히는 눌러서 · ✅ 확인하면 아래 '확인한 알림'으로 접힘
 const NOTICE_ICON={hold:"🚧",ig:"📸",blog:"📝",fail:"⛔",update:"⬆️",update_ready:"⬆️",update_done:"✅",update_fail:"⚠️",daily_report:"🩺",info:"⏳",
   series:"📋",pins:"📌",voice:"🎙️",gen:"🖼️",plan:"🗓️",research:"🔎",audit:"🔍",money:"💰"};
@@ -2364,7 +2366,7 @@ function noticeCard(r){
       <div style="flex:1;min-width:0">
         <div style="font-size:16px;font-weight:800;color:var(--text);line-height:1.35">${esc(_noticeTitle(r))}</div>
         ${_noticeKey(r)?`<div style="font-size:14px;font-weight:600;color:${tone};margin-top:6px;line-height:1.5">${esc(_noticeKey(r))}</div>`:""}
-        <div style="font-size:11px;color:var(--muted);margin-top:5px">🤖 Mint · ${esc(r.ts||"")}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:5px">🤖 Mint · ${r.show_at?"공개 "+esc(_mdh(r.show_at)):esc(r.ts||"")}</div>
       </div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
       ${link?`<a class="pill" style="${B};color:var(--sky)" href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link_label||"📥 영상 받기")}</a>`:""}
@@ -2395,14 +2397,14 @@ async function noticeCopy(id,btn){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(
 function noticeDone(id){ const it=STUDIO_ITEMS.find(x=>x.id===id); if(!it) return; it.done=true; it.read=true; it.read_at=Date.now(); it.upd=Date.now(); it.done_at=new Date().toISOString(); persistStudio(); switchStudio(); }
 // 📝 글 한 줄 (v13.8) — Mint가 같은 사연으로 쓴 블로그 글. 본문은 Mint·Blogger에만 있음
 // 📊 조회 한 줄 (v14.0) — Mint가 하루 한 번 YouTube에서 읽어 붙임 (시청 %는 YouTube 분석 권한이 있을 때만)
-// 최근 성과를 다음 사연 고를 때 참고만 (공개 4편 이상, 올린 지 2일 넘은 것만 — 숫자가 자리 잡은 뒤)
+// 최근 성과를 다음 사연 고를 때 참고만 (공개 4편 이상, 공개한 지 2일 넘은 것만 — 숫자가 자리 잡은 뒤)
 function recentPerformanceHint(){ const base=_recentPerfBase(); const R=(typeof window!=="undefined"&&window.MINT_RULES)||"";
   return base+(R?`
 LEARNED RULES & EDITING LESSONS (from Mint's audits, readers' and the operator's corrections — follow them; never copy past stories): ${R}`:""); }
 function _recentPerfBase(){
   const now=Date.now();
   const rows=shortsItems().filter(r=>r.pkg&&r.stats&&r.stats.privacy==="public"&&typeof r.stats.views==="number")
-    .filter(r=>{ const t=new Date((r.yt&&r.yt.at)||0).getTime(); return !t||isNaN(t)||now-t>=2*864e5; }).slice(0,12);
+    .filter(r=>{ const t=new Date((r.yt&&(r.yt.publish_at||r.yt.at))||0).getTime(); return !t||isNaN(t)||now-t>=2*864e5; }).slice(0,12);
   if(rows.length<4) return "";
   const by=[...rows].sort((a,b)=>b.stats.views-a.stats.views);
   const avg=Math.round(rows.reduce((t,r)=>t+r.stats.views,0)/rows.length);
@@ -3519,7 +3521,7 @@ IMPORTANT: Keep all technical, scientific, medical, and industry terms in ENGLIS
 // ═══════════════════════════════════
 //  INIT
 // ═══════════════════════════════════
-const BUILD_VERSION = "v15.83";
+const BUILD_VERSION = "v15.84";
 const BUILD_TIME = "2026-12-03T08:03:34Z";   // 올린 시각 (화면에는 이 기기의 현지 시간으로)
 STATE.advisorTab="papers";
 STATE.studioTab="idea";
